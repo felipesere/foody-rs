@@ -118,9 +118,7 @@ function Shoppinglist({ list }: { list: { name: string; id: number } }) {
         {list.name}
       </Link>
       <KebabMenu>
-        <KebabMenu.Button
-          value={"Delete"}
-          style={"dark"}
+        <KebabMenu.DeleteButton
           onClick={() => removeShoppinglist.mutate({ id: list.id })}
         />
       </KebabMenu>

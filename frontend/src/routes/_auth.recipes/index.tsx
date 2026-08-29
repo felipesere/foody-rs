@@ -13,6 +13,7 @@ import {
 import searchIcon from "../../assets/search.png";
 import { Button } from "../../components/button.tsx";
 import { ButtonGroup } from "../../components/buttonGroup.tsx";
+import { DeleteButton } from "../../components/deleteButton.tsx";
 import { Divider } from "../../components/divider.tsx";
 import { DottedLine } from "../../components/dottedLine.tsx";
 import { FieldSet } from "../../components/fieldset.tsx";
@@ -354,13 +355,7 @@ function RecipeView(props: RecipeProps) {
           Details
         </button>
         <AddtoEither recipeId={recipeId} />
-        <button
-          type="submit"
-          className="px-2ch text-white bg-gray-700 shadow"
-          onClick={() => deleteRecipe.mutate(recipeId)}
-        >
-          Delete
-        </button>
+        <DeleteButton onClick={() => deleteRecipe.mutate(recipeId)} />
       </ButtonGroup>
     </li>
   );

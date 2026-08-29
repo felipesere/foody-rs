@@ -18,7 +18,7 @@ import {
   useUpdateQuantity,
 } from "../api/v1/shoppinglists.ts";
 import { Button } from "../components/button.tsx";
-import { DeleteButton } from "../components/deleteButton.tsx";
+import { DeleteButton, DeleteIcon } from "../components/deleteButton.tsx";
 import { Divider } from "../components/divider.tsx";
 import { Editable } from "../components/editable.tsx";
 import { FieldSet } from "../components/fieldset.tsx";
@@ -238,11 +238,7 @@ function RecipeRow(props: { id: string; name: string; onDelete: () => void }) {
       >
         {props.name}
       </Link>
-      <Button
-        label={"Delete"}
-        className={"self-end"}
-        onClick={props.onDelete}
-      />
+      <DeleteButton className={"self-end"} onClick={props.onDelete} />
     </li>
   );
 }
@@ -326,7 +322,7 @@ function RecipeAndQuantity(props: {
   return (
     <div className={"flex flex-row items-end gap-1ch"}>
       {props.editing ? (
-        <DeleteButton className={"text-red-700"} onClick={props.onClick} />
+        <DeleteIcon className={"text-red-700"} onClick={props.onClick} />
       ) : null}
       <p className="min-w-0 flex-shrink overflow-hidden text-ellipsis whitespace-nowrap">
         {props.quantity.recipe_id ? (
@@ -503,9 +499,7 @@ function EditIngredient({ item, shoppinglistId }: EditIngredientProps) {
           ingredientId={item.ingredient.id}
           currentAisle={item.ingredient.aisle}
         />
-        <Button
-          dark
-          label={"Delete"}
+        <DeleteButton
           onClick={() => {
             deleteItem.mutate({
               shoppinglistId: shoppinglistId,

@@ -41,8 +41,17 @@ export function Button({ onClick, value, className, style }: ButtonProps) {
   );
 }
 
+/*
+  The in-menu spelling of the app-wide delete button: always "Delete", always
+  dark. See `deleteButton.tsx` for the standalone variants.
+*/
+export function DeleteButton({ onClick }: Pick<ButtonProps, "onClick">) {
+  return <Button value={"Delete"} style={"dark"} onClick={onClick} />;
+}
+
 export function Divider() {
   return <hr className="h-0.5 my-0.5lh w-full bg-black border-0" />;
 }
 KebabMenu.Button = Button;
+KebabMenu.DeleteButton = DeleteButton;
 KebabMenu.Divider = Divider;

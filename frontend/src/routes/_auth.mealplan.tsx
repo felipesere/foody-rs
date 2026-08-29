@@ -17,6 +17,7 @@ import {
 } from "../api/v1/mealplans.ts";
 import { type Recipe, useRecipes } from "../api/v1/recipes.ts";
 import { Button } from "../components/button.tsx";
+import { DeleteButton } from "../components/deleteButton.tsx";
 import { Dropdown, type DropdownProps } from "../components/dropdown.tsx";
 import { FieldSet } from "../components/fieldset.tsx";
 import { KebabMenu } from "../components/kebabMenu.tsx";
@@ -88,8 +89,7 @@ function MealPlanPage() {
                       </Link>
                     </td>
                     <td>
-                      <Button
-                        label={"Remove"}
+                      <DeleteButton
                         onClick={(ev) => {
                           ev.preventDefault();
                           ev.stopPropagation();
@@ -290,15 +290,13 @@ function SectionOfMeals(props: {
               </td>
               <td className={"border-2 border-black text-left my-auto"}>
                 <KebabMenu>
-                  <KebabMenu.Button
-                    value={"Delete"}
+                  <KebabMenu.DeleteButton
                     onClick={() =>
                       deleteMeal.mutate({
                         mealplanId: props.mealPlanId,
                         mealId: meal.id,
                       })
                     }
-                    style={"dark"}
                   />
                   <KebabMenu.Divider />
                   <ol className={"space-y-0.5lh"}>

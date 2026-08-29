@@ -16,7 +16,7 @@ import { orderByAisles } from "../../domain/orderByAisle.ts";
 import { humanize } from "../../quantities.ts";
 import { Button } from "../button.tsx";
 import { ButtonGroup } from "../buttonGroup.tsx";
-import { DeleteButton } from "../deleteButton.tsx";
+import { DeleteIcon } from "../deleteButton.tsx";
 import { Divider } from "../divider.tsx";
 import { DottedLine } from "../dottedLine.tsx";
 import { Dropdown } from "../dropdown.tsx";
@@ -285,9 +285,7 @@ function IngredientView(props: IngredientViewProps) {
   const { editing } = useContext(RecipeContext);
   return (
     <li className="flex flex-row justify-between">
-      {editing && (
-        <DeleteButton className={"mr-2ch"} onClick={props.onRemove} />
-      )}
+      {editing && <DeleteIcon className={"mr-2ch"} onClick={props.onRemove} />}
       <p className="font-light text-gray-700 whitespace-nowrap overflow-hidden overflow-ellipsis">
         {props.ingredient}
       </p>

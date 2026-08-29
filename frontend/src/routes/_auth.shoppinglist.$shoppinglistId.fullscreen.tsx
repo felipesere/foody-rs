@@ -10,6 +10,7 @@ import {
   useUpdateItem,
 } from "../api/v1/shoppinglists.ts";
 import { Button } from "../components/button.tsx";
+import { DeleteButton } from "../components/deleteButton.tsx";
 import { Progressbar } from "../components/progressbar.tsx";
 
 const fullscreenSearchSchema = v.object({
@@ -174,7 +175,7 @@ export function FullscreenPage() {
             onClick={handleCheck}
             className="text-lg px-6 py-3"
           />
-          <Button
+          <DeleteButton
             label={"✓ Delete"}
             onClick={handleDelete}
             className="text-lg px-6 py-3"
