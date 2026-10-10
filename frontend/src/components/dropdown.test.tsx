@@ -132,6 +132,77 @@ test("tabbing away after selecting a new item with the keyboard", async () => {
   expect(newItem).toEqual("Random");
 });
 
+test("pressing enter on an exact existing match without arrowing to it", async () => {
+  let selected = undefined;
+  let newItem = undefined;
+  render(
+    <Dropdown
+      items={greekLetters}
+      onSelectedItem={(item) => {
+        selected = item;
+      }}
+      onNewItem={(item) => {
+        newItem = item;
+      }}
+      placeholder={"Greek letters"}
+    />,
+  );
+
+  // biome-ignore lint/style/noNonNullAssertion: test setup
+  const i = await screen.findByPlaceholderText("Greek letters")!;
+  await userEvent.type(i, "Charlie", {});
+  await userEvent.keyboard("{enter}");
+
+  expect(selected).toEqual({ name: "Charlie" });
+  expect(newItem).toBeUndefined();
+});
+
+test("pressing enter on text that only partially matches still creates a new item", async () => {
+  let selected = undefined;
+  let newItem = undefined;
+  render(
+    <Dropdown
+      items={greekLetters}
+      onSelectedItem={(item) => {
+        selected = item;
+      }}
+      onNewItem={(item) => {
+        newItem = item;
+      }}
+      placeholder={"Greek letters"}
+    />,
+  );
+
+  // biome-ignore lint/style/noNonNullAssertion: test setup
+  const i = await screen.findByPlaceholderText("Greek letters")!;
+  await userEvent.type(i, "Char", {});
+  await userEvent.keyboard("{enter}");
+
+  expect(selected).toBeUndefined();
+  expect(newItem).toEqual("Char");
+});
+
+test("arrowing past duplicate-named items still selects by position", async () => {
+  const items = [{ name: "Garlic" }, { name: "Garlic" }, { name: "Garlic" }];
+  let selected: unknown = undefined;
+  render(
+    <Dropdown
+      items={items}
+      onSelectedItem={(item) => {
+        selected = item;
+      }}
+      placeholder={"Greek letters"}
+    />,
+  );
+
+  // biome-ignore lint/style/noNonNullAssertion: test setup
+  const i = await screen.findByPlaceholderText("Greek letters")!;
+  await userEvent.type(i, "Garlic", {});
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+  expect(selected).toBe(items[1]);
+});
+
 test.skip("loosing focus after using arrows to select and existing item", async () => {
   let selected = undefined;
   let newItem = undefined;

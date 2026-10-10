@@ -6,6 +6,20 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 interface Named {
   name: string;
 }
+
+// Pressing Enter/Tab without arrowing to a suggestion leaves `index` null; in
+// that case prefer an exact (case-insensitive) match over treating the text
+// as a new item, otherwise the user ends up creating a duplicate ingredient
+// with the same name every time they confirm via Enter instead of a click.
+function exactMatchIndex<T extends Named>(
+  query: string,
+  items: Array<T>,
+): number | null {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return null;
+  const idx = items.findIndex((item) => item.name.toLowerCase() === needle);
+  return idx === -1 ? null : idx;
+}
 export interface DropdownProps<T extends Named> {
   items: Array<T>;
   dropdownClassnames?: string;
@@ -78,8 +92,9 @@ export function Dropdown<T extends Named>({ ref, ...props }: DropdownProps<T>) {
   // the user can keep typing; keyboard commits must not, so Tab can move away.
   function choose(index: number | null, refocus: boolean) {
     close();
-    if (index !== null && index < items.length) {
-      const item = items[index];
+    const resolvedIndex = index ?? exactMatchIndex(query, items);
+    if (resolvedIndex !== null && resolvedIndex < items.length) {
+      const item = items[resolvedIndex];
       setQuery(item.name);
       props.onSelectedItem(item);
     } else {
@@ -162,7 +177,7 @@ export function Dropdown<T extends Named>({ ref, ...props }: DropdownProps<T>) {
           <ul>
             {items.map((item, idx) => (
               <Item
-                key={item.name}
+                key={idx}
                 active={activeIndex === idx}
                 onClick={() => choose(idx, true)}
                 onBlur={handleBlur}
