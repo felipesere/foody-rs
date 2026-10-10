@@ -14,4 +14,36 @@ namespace :foody do
 
     puts "Bootstrapped group=#{group.name.inspect} user=#{user.email.inspect}"
   end
+
+  desc "Merge ingredients that share the same name (case-insensitive, per group). " \
+       "Dry-run by default; pass EXECUTE=true to actually merge: " \
+       "bin/rails foody:merge_duplicate_ingredients EXECUTE=true"
+  task merge_duplicate_ingredients: :environment do
+    execute = ActiveModel::Type::Boolean.new.cast(ENV["EXECUTE"])
+
+    blank_named = Ingredient.where(name: [nil, ""])
+    if blank_named.exists?
+      puts "Skipping #{blank_named.count} ingredient(s) with a blank name " \
+           "(ids: #{blank_named.pluck(:id).join(", ")}) - nothing to match them on, review manually."
+    end
+
+    Group.find_each do |group|
+      duplicates = group.ingredients.where.not(name: [nil, ""])
+        .group_by { |i| i.name.strip.downcase }
+        .select { |_, rows| rows.size > 1 }
+
+      next if duplicates.empty?
+
+      puts "Group #{group.name.inspect} (id=#{group.id}):"
+      duplicates.each do |name, rows|
+        survivor, *extras = rows.sort_by(&:id)
+        puts "  #{name.inspect}: keeping ##{survivor.id} (#{survivor.name.inspect}), " \
+             "merging #{extras.map { |e| "##{e.id}" }.join(", ")}"
+
+        survivor.merge!(extras) if execute
+      end
+    end
+
+    puts execute ? "Done." : "\nDry run only - rerun with EXECUTE=true to actually merge."
+  end
 end
