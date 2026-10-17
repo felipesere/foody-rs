@@ -40,7 +40,20 @@ namespace :foody do
         puts "  #{name.inspect}: keeping ##{survivor.id} (#{survivor.name.inspect}), " \
              "merging #{extras.map { |e| "##{e.id}" }.join(", ")}"
 
-        survivor.merge!(extras) if execute
+        next unless execute
+
+        acting_user = group.users.first
+        unless acting_user
+          puts "  Skipping merge - group #{group.name.inspect} has no users to attribute the merge to."
+          next
+        end
+
+        Current.session = Session.new(user: acting_user)
+        begin
+          survivor.merge!(extras)
+        ensure
+          Current.session = nil
+        end
       end
     end
 
