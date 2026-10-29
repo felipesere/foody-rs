@@ -2,7 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import classnames from "classnames";
 import { Fragment, useRef, useState } from "react";
-import { Ingredient } from "../api/v1/ingredient.ts";
+import { useAisles } from "../api/v1/aisles.ts";
+import { Ingredient, useUpdateIngredient } from "../api/v1/ingredient.ts";
 import { Recipe, useRecipes } from "../api/v1/recipes.ts";
 import {
   Shoppinglist,
@@ -30,11 +31,14 @@ import { Tags } from "../components/tags.tsx";
 import { Toggle, ToggleButton } from "../components/toggle.tsx";
 import { orderByAisles } from "../domain/orderByAisle.ts";
 import { orderByRecipe, type Section } from "../domain/orderByRecipe.ts";
+import { SECTION_ATTRIBUTE, useSectionDrag } from "../hooks/useSectionDrag.ts";
 import { combineQuantities, humanize, parse } from "../quantities.ts";
 
 export const Route = createFileRoute("/_auth/shoppinglist/$shoppinglistId/")({
   component: ShoppingPage,
 });
+
+const NO_AISLE = "No Aisle";
 
 enum Grouping {
   None = "none",
@@ -65,6 +69,17 @@ export function ShoppingPage() {
   const removeCheckedItems = useClearList();
 
   const deleteRecipe = useRemoveRecipe();
+
+  const aisles = useAisles();
+  const updateIngredient = useUpdateIngredient();
+  const { drag, handleProps } = useSectionDrag((ingredientId, section) => {
+    const aisle = aisles.data?.aisles.find((a) => a.name === section);
+    if (!aisle && section !== NO_AISLE) return;
+    updateIngredient.mutate({
+      ingredient_id: ingredientId,
+      fields: { aisle_id: aisle?.id ?? null },
+    });
+  });
 
   if (shoppinglist.isLoading || !recipes.data) {
     return <p>Loading</p>;
@@ -105,6 +120,9 @@ export function ShoppingPage() {
       }
     }
   }
+
+  const dropSection = (name: string) =>
+    grouping === Grouping.ByAisle ? { [SECTION_ATTRIBUTE]: name } : {};
 
   const inBasket =
     shoppinglist.data?.ingredients.filter((i) => i.in_basket) || [];
@@ -200,13 +218,31 @@ export function ShoppingPage() {
       <ul className="grid max-w-md gap-y-1lh">
         {sections.map((section) => (
           <Fragment key={section.name}>
-            <Divider
-              className={"capitalize text-nowrap"}
-              label={section.name}
-            />
+            <div
+              {...dropSection(section.name)}
+              className={classnames({
+                "bg-yellow-200": drag?.over === section.name,
+              })}
+            >
+              <Divider
+                className={"capitalize text-nowrap"}
+                label={section.name}
+              />
+            </div>
             {section.items.map((item) => (
               <CompactIngredientView
                 key={item.ingredient.name}
+                dropSection={dropSection(section.name)}
+                highlight={drag?.over === section.name}
+                dragHandle={
+                  grouping === Grouping.ByAisle
+                    ? handleProps({
+                        id: item.ingredient.id,
+                        label: item.ingredient.name,
+                        from: section.name,
+                      })
+                    : undefined
+                }
                 shoppinglistId={shoppinglistId}
                 item={item}
                 allRecipes={allRecipes}
@@ -224,6 +260,16 @@ export function ShoppingPage() {
           </Fragment>
         ))}
       </ul>
+      {drag && (
+        <div
+          className={
+            "fixed z-50 pointer-events-none border-2 border-black bg-white px-1ch capitalize font-black shadow-lg"
+          }
+          style={{ left: drag.x + 12, top: drag.y - 24 }}
+        >
+          {drag.label}
+        </div>
+      )}
     </div>
   );
 }
@@ -248,7 +294,13 @@ function CompactIngredientView({
   shoppinglistId,
   onToggle,
   allRecipes,
+  dropSection,
+  highlight,
+  dragHandle,
 }: {
+  dropSection: Record<string, string | undefined>;
+  highlight: boolean;
+  dragHandle?: ReturnType<ReturnType<typeof useSectionDrag>["handleProps"]>;
   item: ShoppinglistItem;
   shoppinglistId: Shoppinglist["id"];
   allRecipes: Record<number, string>;
@@ -258,14 +310,27 @@ function CompactIngredientView({
   const [open, setOpen] = useState(false);
   return (
     <li
+      {...dropSection}
       className={classnames(
         "border-black border-solid border-2 px-1ch py-0.5lh max-w-md overflow-hidden",
         {
           "bg-gray-200 text-gray-500": checked,
+          "bg-yellow-200": highlight,
         },
       )}
     >
       <div className={classnames("flex flex-row")}>
+        {dragHandle && (
+          <span
+            {...dragHandle}
+            aria-label={"Drag to another aisle"}
+            className={
+              "touch-none select-none cursor-grab pr-1ch [-webkit-touch-callout:none]"
+            }
+          >
+            ⠿
+          </span>
+        )}
         <input
           type="checkbox"
           checked={checked}
