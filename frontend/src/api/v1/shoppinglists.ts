@@ -61,7 +61,10 @@ export const ShoppinglistsSchema = v.strictObject({
   shoppinglists: v.array(SmallShoppinglist),
 });
 
-const listKey = (shoppinglistId: number) => ["shoppinglist", shoppinglistId];
+export const listKey = (shoppinglistId: number) => [
+  "shoppinglist",
+  shoppinglistId,
+];
 
 export function useShoppinglists() {
   return useQuery({

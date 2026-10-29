@@ -6,6 +6,7 @@ import { useAisles } from "../api/v1/aisles.ts";
 import { Ingredient, useUpdateIngredient } from "../api/v1/ingredient.ts";
 import { Recipe, useRecipes } from "../api/v1/recipes.ts";
 import {
+  listKey,
   Shoppinglist,
   ShoppinglistItem,
   StoredQuantity,
@@ -72,14 +73,41 @@ export function ShoppingPage() {
 
   const aisles = useAisles();
   const updateIngredient = useUpdateIngredient();
-  const { drag, handleProps } = useSectionDrag((ingredientId, section) => {
-    const aisle = aisles.data?.aisles.find((a) => a.name === section);
-    if (!aisle && section !== NO_AISLE) return;
-    updateIngredient.mutate({
-      ingredient_id: ingredientId,
-      fields: { aisle_id: aisle?.id ?? null },
-    });
-  });
+  const queryClient = useQueryClient();
+  const { drag, handleProps } = useSectionDrag(
+    async (ingredientId, section) => {
+      const aisle = aisles.data?.aisles.find((a) => a.name === section);
+      if (!aisle && section !== NO_AISLE) return;
+
+      // Move the item right away; the 2s poll must not overwrite it meanwhile.
+      const key = listKey(shoppinglistId);
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<Shoppinglist>(key);
+      queryClient.setQueryData<Shoppinglist>(
+        key,
+        (list) =>
+          list && {
+            ...list,
+            ingredients: list.ingredients.map((i) =>
+              i.ingredient.id === ingredientId
+                ? {
+                    ...i,
+                    ingredient: { ...i.ingredient, aisle: aisle ?? null },
+                  }
+                : i,
+            ),
+          },
+      );
+
+      updateIngredient.mutate(
+        {
+          ingredient_id: ingredientId,
+          fields: { aisle_id: aisle?.id ?? null },
+        },
+        { onError: () => queryClient.setQueryData(key, previous) },
+      );
+    },
+  );
 
   if (shoppinglist.isLoading || !recipes.data) {
     return <p>Loading</p>;
