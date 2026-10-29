@@ -301,6 +301,16 @@ function CompactIngredientView({
   );
 }
 
+function parseHttpsUrl(note: string | null): URL | undefined {
+  const trimmed = note?.trim();
+  if (!trimmed || !trimmed.startsWith("https://")) return undefined;
+  try {
+    return new URL(trimmed);
+  } catch {
+    return undefined;
+  }
+}
+
 type EditIngredientProps = {
   item: ShoppinglistItem;
   shoppinglistId: Shoppinglist["id"];
@@ -372,6 +382,8 @@ function EditIngredient({ item, shoppinglistId }: EditIngredientProps) {
   const [modifiedIngredient, setModifiedIngredient] = useState(
     structuredClone(item),
   );
+
+  const noteUrl = parseHttpsUrl(modifiedIngredient.note);
 
   const removeQuantity = useDeleteQuantity();
   const updateQuantity = useUpdateQuantity();
@@ -448,15 +460,26 @@ function EditIngredient({ item, shoppinglistId }: EditIngredientProps) {
           <Divider />
           <div className={"flex flex-row gapx-2ch py-1lhch"}>
             <span>Note:</span>
-            <Editable
-              className={"flex-grow"}
-              placeholder={"Add a note…"}
-              isEditing={isEditing}
-              value={modifiedIngredient.note || ""}
-              onBlur={(v) => {
-                changesRef.current.note = v;
-              }}
-            />
+            {!isEditing && noteUrl ? (
+              <a
+                className={"flex-grow underline"}
+                href={noteUrl.href}
+                target={"_blank"}
+                rel={"noopener noreferrer"}
+              >
+                {noteUrl.hostname}
+              </a>
+            ) : (
+              <Editable
+                className={"flex-grow"}
+                placeholder={"Add a note…"}
+                isEditing={isEditing}
+                value={modifiedIngredient.note || ""}
+                onBlur={(v) => {
+                  changesRef.current.note = v;
+                }}
+              />
+            )}
           </div>
         </>
       )}
