@@ -66,7 +66,7 @@ export function MultiSelect(props: Props) {
             <div className={"flex flex-row gap-2ch"} key={"new-item"}>
               <input
                 type={"text"}
-                className={"bg-white border-2 border-solid border-black px-2ch"}
+                className={"bg-paper border-2 border-solid border-ink px-2ch"}
                 id={"new-item"}
                 placeholder={props.newItemPlaceholder || "New..."}
                 onBlur={(e) => {
@@ -112,7 +112,7 @@ function Checkbox(props: {
     <div className={"flex flex-row gap-1ch"} key={name}>
       <input
         type={"checkbox"}
-        className={"bg-white shadow"}
+        className={"bg-paper shadow"}
         id={name}
         key={name}
         checked={checked}

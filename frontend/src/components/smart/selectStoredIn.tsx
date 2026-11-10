@@ -133,7 +133,7 @@ function Choice({
     <li className={"flex flex-row gap-2ch"} key={item}>
       <input
         type={"radio"}
-        className={"bg-white shadow w-5 h-5"}
+        className={"bg-paper shadow w-5 h-5"}
         id={item}
         key={item}
         checked={isChecked}

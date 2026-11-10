@@ -211,7 +211,7 @@ export function ShoppingPage() {
             <input
               id={"groupByAisle"}
               type={"checkbox"}
-              className={"bg-white shadow"}
+              className={"bg-paper shadow"}
               checked={showProgressBar}
               onChange={() => setShowProgressBar((b) => !b)}
             />
@@ -249,7 +249,7 @@ export function ShoppingPage() {
             <div
               {...dropSection(section.name)}
               className={classnames({
-                "bg-yellow-200": drag?.over === section.name,
+                "bg-highlight": drag?.over === section.name,
               })}
             >
               <Divider
@@ -291,7 +291,7 @@ export function ShoppingPage() {
       {drag && (
         <div
           className={
-            "fixed z-50 pointer-events-none border-2 border-black bg-white px-1ch capitalize font-black shadow-lg"
+            "fixed z-50 pointer-events-none border-2 border-ink bg-paper px-1ch capitalize font-black shadow-lg"
           }
           style={{ left: drag.x + 12, top: drag.y - 24 }}
         >
@@ -304,7 +304,7 @@ export function ShoppingPage() {
 
 function RecipeRow(props: { id: string; name: string; onDelete: () => void }) {
   return (
-    <li className={"flex flex-row gap-4ch hover:bg-slate-200"}>
+    <li className={"flex flex-row gap-4ch hover:bg-hover"}>
       <Link
         className={"block flex-grow"}
         to={"/recipes/$recipeId"}
@@ -340,10 +340,10 @@ function CompactIngredientView({
     <li
       {...dropSection}
       className={classnames(
-        "border-black border-solid border-2 px-1ch py-0.5lh max-w-md overflow-hidden",
+        "border-ink border-solid border-2 px-1ch py-0.5lh max-w-md overflow-hidden",
         {
-          "bg-gray-200 text-gray-500": checked,
-          "bg-yellow-200": highlight,
+          "bg-surface-muted text-muted": checked,
+          "bg-highlight": highlight,
         },
       )}
     >
@@ -378,7 +378,7 @@ function CompactIngredientView({
           )}
         >
           {item.ingredient.name}{" "}
-          {item.note && <span className={"font-light text-gray-600"}>Ⓝ</span>}
+          {item.note && <span className={"font-light text-muted"}>Ⓝ</span>}
         </p>
         <p>{combineQuantities(item.quantities)}</p>
         <ToggleButton onToggle={() => setOpen((v) => !v)} open={open} />
@@ -425,7 +425,7 @@ function RecipeAndQuantity(props: {
   return (
     <div className={"flex flex-row items-end gap-1ch"}>
       {props.editing ? (
-        <DeleteIcon className={"text-red-700"} onClick={props.onClick} />
+        <DeleteIcon className={"text-error"} onClick={props.onClick} />
       ) : null}
       <p className="min-w-0 flex-shrink overflow-hidden text-ellipsis whitespace-nowrap">
         {props.quantity.recipe_id ? (
@@ -434,7 +434,7 @@ function RecipeAndQuantity(props: {
           "Manual"
         )}
       </p>
-      <span className="flex-grow border-b-[3px] border-dotted border-gray-600 min-w-1ch self-end mb-[0.3em]" />
+      <span className="flex-grow border-b-[3px] border-dotted border-muted min-w-1ch self-end mb-[0.3em]" />
       <span className={"flex-shrink-0 whitespace-nowrap"}>
         <Editable
           className={"w-24 text-right"}

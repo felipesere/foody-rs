@@ -12,7 +12,7 @@ type ToggleProps = PropsWithChildren<Props>;
 export function Toggle(props: ToggleProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={"px-1ch py-1lh border-black border-solid border-2"}>
+    <div className={"px-1ch py-1lh border-ink border-solid border-2"}>
       <div
         className={classNames("flex flex-row items-center", {
           "pb-1lh": open,

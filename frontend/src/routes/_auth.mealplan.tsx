@@ -73,7 +73,7 @@ function MealPlanPage() {
                   <tr
                     key={mealPlan.id}
                     className={
-                      "py-1lh odd:bg-gray-100 flex flex-row justify-between"
+                      "py-1lh odd:bg-surface flex flex-row justify-between"
                     }
                   >
                     <td>
@@ -218,7 +218,7 @@ function NewSection(props: { onNewValue: (v: string) => void }) {
     >
       <input
         type={"text"}
-        className={"border-2 border-solid border-black px-1ch mt-1lh"}
+        className={"border-2 border-solid border-ink px-1ch mt-1lh"}
         placeholder={"New section..."}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -243,17 +243,15 @@ function SectionOfMeals(props: {
       <table className={"table-fixed w-full border-collapse"}>
         <thead>
           <tr>
-            <th className={"border-2 border-black text-left align-top pl-2ch"}>
+            <th className={"border-2 border-ink text-left align-top pl-2ch"}>
               Meal
             </th>
             <th
-              className={
-                "border-2 border-black w-6ch text-left align-top pl-1ch"
-              }
+              className={"border-2 border-ink w-6ch text-left align-top pl-1ch"}
             >
               Done
             </th>
-            <th className="border-2 border-black w-8 text-left align-top pl-2ch" />
+            <th className="border-2 border-ink w-8 text-left align-top pl-2ch" />
           </tr>
         </thead>
         <tbody>
@@ -261,19 +259,19 @@ function SectionOfMeals(props: {
             <tr
               key={meal.id}
               className={classNames("", {
-                "bg-gray-200 text-gray-500": meal.is_cooked,
+                "bg-surface-muted text-muted": meal.is_cooked,
               })}
             >
               <td
                 className={
-                  "border-2 border-black text-left align-top px-1ch py-0.5lh capitalize"
+                  "border-2 border-ink text-left align-top px-1ch py-0.5lh capitalize"
                 }
               >
                 <MealLink details={meal.details} allRecipes={props.recipes} />
               </td>
               <td
                 className={
-                  "border-2 border-black text-left align-middle py-0.5lh pl-2ch"
+                  "border-2 border-ink text-left align-middle py-0.5lh pl-2ch"
                 }
               >
                 <input
@@ -288,7 +286,7 @@ function SectionOfMeals(props: {
                   }
                 />
               </td>
-              <td className={"border-2 border-black text-left my-auto"}>
+              <td className={"border-2 border-ink text-left my-auto"}>
                 <KebabMenu>
                   <KebabMenu.DeleteButton
                     onClick={() =>
@@ -365,9 +363,7 @@ export function FindRecipe(props: FindRecipeProps) {
     <Dropdown
       placeholder={props.placeholder}
       items={recipes.data.recipes}
-      dropdownClassnames={
-        "border-gray-500 border-solid border-2 px-1ch py-0.5lh"
-      }
+      dropdownClassnames={"border-muted border-solid border-2 px-1ch py-0.5lh"}
       onSelectedItem={props.onRecipe}
       onNewItem={props.onNonRecipe}
     />
@@ -411,9 +407,7 @@ function NewMealPlan() {
             <>
               <input
                 type={"text"}
-                className={
-                  "px-1ch py-0.5lh outline-0 border-black border-2 border-solid"
-                }
+                className={"px-1ch py-0.5lh border-ink border-2 border-solid"}
                 name={field.name}
                 id={field.name}
                 value={field.state.value}
@@ -429,7 +423,7 @@ function NewMealPlan() {
           selector={(state) => [state.canSubmit]}
           children={([canSubmit]) => (
             <button
-              className={"px-1ch ml-2ch bg-gray-300 shadow"}
+              className={"px-1ch ml-2ch bg-control shadow"}
               type={"submit"}
               id={"submit"}
               disabled={!canSubmit}

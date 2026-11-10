@@ -22,7 +22,7 @@ export function AddtoEither(props: Props) {
     <Popup>
       <Popup.OpenButton
         label={label}
-        className="px-2ch text-black bg-gray-300 shadow"
+        className="px-2ch text-ink bg-control shadow"
       />
       <Popup.Pane>
         <p className={"pb-1lh font-bold"}>Shoppinglist</p>

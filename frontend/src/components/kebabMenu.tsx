@@ -10,7 +10,7 @@ export function KebabMenu(props: PropsWithChildren<KebabMenuProps>) {
     <Popup>
       <Popup.OpenButton
         label={props.label || "≡"}
-        className={"bg-transparent borderless font-extrabold hover:bg-gray-300"}
+        className={"bg-transparent borderless font-extrabold hover:bg-control"}
         type={"submit"}
         shadow={false}
       />
@@ -50,7 +50,7 @@ export function DeleteButton({ onClick }: Pick<ButtonProps, "onClick">) {
 }
 
 export function Divider() {
-  return <hr className="h-0.5 my-0.5lh w-full bg-black border-0" />;
+  return <hr className="h-0.5 my-0.5lh w-full bg-ink border-0" />;
 }
 KebabMenu.Button = Button;
 KebabMenu.DeleteButton = DeleteButton;

@@ -162,7 +162,7 @@ export function Dropdown<T extends Named>({ ref, ...props }: DropdownProps<T>) {
               close();
             }
           }}
-          className="z-30 bg-white border-solid border-black border-2"
+          className="z-30 bg-paper border-solid border-ink border-2"
           style={
             {
               position: "fixed",
@@ -213,12 +213,12 @@ function NewItem({ children, active, onClick, onBlur }: ItemProps) {
     <li
       onClick={onClick}
       onBlur={onBlur}
-      className={"px-1ch py-0.5lh striped-bg text-yellow-500 cursor-default"}
+      className={"px-1ch py-0.5lh striped-bg text-accent cursor-default"}
     >
       <div
-        className={classNames("px-1ch py-0.5lh text-black hover:bg-gray-300", {
-          "bg-white": !active,
-          "bg-gray-300": active,
+        className={classNames("px-1ch py-0.5lh text-ink hover:bg-control", {
+          "bg-paper": !active,
+          "bg-control": active,
         })}
       >
         {children}
@@ -232,8 +232,8 @@ function Item({ children, active, onClick, onBlur }: ItemProps) {
     <li
       onClick={onClick}
       onBlur={onBlur}
-      className={classNames("px-2ch py-1lh hover:bg-gray-300 cursor-default", {
-        "bg-gray-300": active,
+      className={classNames("px-2ch py-1lh hover:bg-control cursor-default", {
+        "bg-control": active,
       })}
     >
       {children}

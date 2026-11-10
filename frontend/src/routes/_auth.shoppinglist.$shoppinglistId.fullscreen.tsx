@@ -133,7 +133,7 @@ export function FullscreenPage() {
   if (shoppinglist.isError) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <p className="text-4xl text-red-600">Failed to load shoppinglist</p>
+        <p className="text-4xl text-error">Failed to load shoppinglist</p>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export function FullscreenPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center bg-white p-8">
+    <div className="flex flex-col items-center justify-center bg-paper p-8">
       <div className="flex-1 flex items-center justify-center w-full py-8lh">
         <h1 className="text-9xl font-bold text-center capitalize break-words max-w-full">
           {currentIngredient.ingredient.name}

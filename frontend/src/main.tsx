@@ -65,9 +65,8 @@ if (rootElement && !rootElement.innerHTML) {
         <Toaster
           toastOptions={{
             classNames: {
-              toast:
-                "bg-white border-solid border-black border-2 px-2ch py-2lh",
-              closeButton: "bg-white",
+              toast: "bg-paper border-solid border-ink border-2 px-2ch py-2lh",
+              closeButton: "bg-paper",
             },
           }}
           position={"top-right"}

@@ -30,7 +30,7 @@ export function DeleteIcon(props: {
       aria-label={props.label ?? "Delete"}
       className={classnames(
         props.className,
-        "borderless bg-transparent hover:text-red-700",
+        "borderless bg-transparent hover:text-error",
       )}
       onClick={props.onClick}
     >

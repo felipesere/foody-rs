@@ -221,8 +221,8 @@ function IngredientView(props: IngredientViewProps) {
       className={classnames(
         "px-1ch py-0.5lh border-solid border-2 break-inside-avoid",
         {
-          "border-black": !props.selected,
-          "border-yellow-400": props.selected,
+          "border-ink": !props.selected,
+          "border-accent": props.selected,
         },
       )}
     >
@@ -306,7 +306,7 @@ function IngredientView(props: IngredientViewProps) {
                 setEdit((e) => !e);
               }}
               type={"button"}
-              classNames={{ "border-amber-400": edit }}
+              classNames={{ "border-accent": edit }}
             />
             <Button label={"Reset"} type="button" onClick={() => {}} />
           </ButtonGroup>
@@ -430,13 +430,13 @@ export function StoredInTable(props: {
           const ingredient = cell.row.original;
           let togglableStorageLocations = knownStorageLocations.map((s) => {
             const isStoredIn = ingredient.storage?.id === s.id;
-            const color = isStoredIn ? `text-black` : `text-gray-400`;
+            const color = isStoredIn ? `text-ink` : `text-faint`;
             const newStorageId = isStoredIn ? null : s.id;
 
             return (
               <span
                 onClick={() => toggleStorage(ingredient.id, newStorageId)}
-                className={`bg-white border-2 px-2ch mr-2ch ${color}`}
+                className={`bg-paper border-2 px-2ch mr-2ch ${color}`}
               >
                 {s.name}
               </span>
@@ -446,7 +446,7 @@ export function StoredInTable(props: {
             ingredient === null ? (
               ""
             ) : (
-              <span className={`bg-white border-2 px-2ch mr-2ch`}>
+              <span className={`bg-paper border-2 px-2ch mr-2ch`}>
                 {ingredient.storage?.name}
               </span>
             );
@@ -479,7 +479,7 @@ export function StoredInTable(props: {
         {table.getRowModel().rows.map((row) => (
           <tr
             key={row.id}
-            className={"hover:bg-slate-400 even:bg-gray-100 odd:bg-white"}
+            className={"hover:bg-hover even:bg-surface odd:bg-paper"}
           >
             {row
               .getVisibleCells()

@@ -45,7 +45,7 @@ export function PickMealplan(props: Props) {
               e?.preventDefault();
               props.onSelect(list);
             }}
-            className={"px-2ch bg-white shadow"}
+            className={"px-2ch bg-paper shadow"}
           />
         </li>
       ))}

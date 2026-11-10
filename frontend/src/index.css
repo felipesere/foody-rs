@@ -30,6 +30,34 @@
   --spacing-8lh: calc(var(--line-height) * 8);
   --spacing-10lh: calc(var(--line-height) * 10);
 
+  /*
+    Semantic colours. Components say what a colour is for, not which grey it is,
+    so the palette can change in one place. The names are borrowed from the GOV.UK
+    and NHS design systems (text, secondary text, border, focus, error).
+    Each token also yields utilities, e.g. `bg-paper`, `text-muted`, `border-ink`.
+   */
+  /* Text, borders and rules */
+  --color-ink: black;
+  --color-paper: white;
+  /* Secondary text: notes, completed rows, placeholders. */
+  --color-muted: var(--color-gray-600);
+  /* De-emphasised but still readable: inactive tags, empty stars. */
+  --color-faint: var(--color-gray-400);
+
+  /* Backgrounds */
+  --color-surface: var(--color-gray-100); /* panes, zebra rows */
+  --color-surface-muted: var(--color-gray-200); /* done rows, active nav */
+  --color-control: var(--color-gray-300); /* button face, menu highlight */
+  --color-hover: var(--color-gray-200); /* row under the pointer */
+  --color-inverse: #33363b; /* the "dark" button */
+
+  /* States */
+  --color-focus: #ffdd00; /* keyboard focus ring (GOV.UK yellow) */
+  --color-error: var(--color-red-700);
+  --color-accent: var(--color-amber-500); /* selected, editing, rating */
+  --color-highlight: var(--color-yellow-200); /* drop target */
+  --color-shadow: #ced4da; /* the block shadow */
+
   /* Font family */
   --font-mono:
     "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Monaco",
@@ -104,7 +132,7 @@ body {
 
 .divider {
   border-style: solid;
-  border-color: black;
+  border-color: var(--color-ink);
   border-left-width: 0;
   border-top-width: 2px;
   padding-top: 0.5rem;
@@ -126,7 +154,7 @@ body {
 .shadow {
   --shadow-size: 3;
   box-shadow: calc(var(--shadow-size) * 1px) calc(var(--shadow-size) * 1px) 0 0
-    #ced4da;
+    var(--color-shadow);
 }
 
 /* Fancy black and white Checkbox */
@@ -186,8 +214,8 @@ input[type="radio"]::before {
 
 button,
 input[type="button"] {
-  color: black;
-  border: 2px solid black;
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
   cursor: pointer;
 }
 
@@ -196,23 +224,42 @@ input[type="button"].borderless {
   border: 0;
 }
 
+button.dark,
+input[type="button"].dark {
+  color: var(--color-paper);
+  background-color: var(--color-inverse);
+}
+
+/*
+  Disabled looks flat and greyed out in every variant: no block shadow, muted
+  text on a muted face. Declared after `.dark` so it wins over it.
+ */
 button:disabled,
-input[type="button"]:disabled {
-  color: #a1a1a1;
-  background-color: #495057;
+button.dark:disabled,
+input[type="button"]:disabled,
+input[type="button"].dark:disabled {
+  color: var(--color-muted);
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-faint);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
-button.dark,
-input[type="button"].dark {
-  color: white;
-  background-color: #33363b;
+/*
+  One keyboard focus ring for everything interactive (buttons, links, fields,
+  checkboxes, summary rows). A thick yellow outline stays visible on both the
+  white page and the dark buttons. Only shown for keyboard use, except on text
+  fields, where browsers always treat focus as "visible".
+ */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
 }
 
 /*
   Text fields, selects and textareas. Kept on the monospace grid: a crisp 2px
-  black border (no radius), the mono font inherited from the body, and a
-  block-style shadow on focus that echoes `.shadow` used on buttons.
+  black border (no radius) and the mono font inherited from the body. Focus uses
+  the shared `:focus-visible` ring above.
   Inspired by https://owickstrom.github.io/the-monospace-web/#forms
  */
 input[type="text"],
@@ -226,8 +273,8 @@ input:not([type]),
 textarea {
   font: inherit;
   color: inherit;
-  background-color: white;
-  border: 2px solid black;
+  background-color: var(--color-paper);
+  border: 2px solid var(--color-ink);
   border-radius: 0;
   padding: 0 1ch;
   min-height: var(--line-height);
@@ -239,15 +286,9 @@ textarea {
   min-height: calc(var(--line-height) * 3);
 }
 
-input:focus-visible,
-textarea:focus-visible {
-  outline: none;
-  box-shadow: 3px 3px 0 0 #868e96;
-}
-
 input::placeholder,
 textarea::placeholder {
-  color: #868e96;
+  color: var(--color-muted);
 }
 
 label:not(.no-colon)::after {
@@ -260,7 +301,7 @@ label:not(.no-colon)::after {
 .dotted-line {
   background-image: linear-gradient(
     to right,
-    black 20%,
+    var(--color-ink) 20%,
     rgba(255, 255, 255, 0) 0%
   );
   background-size: 10px 2px;
@@ -273,8 +314,8 @@ label:not(.no-colon)::after {
 */
 .dotted-bg {
   --density: 3;
-  background: white;
-  background-image: radial-gradient(black 1px, transparent 0);
+  background: var(--color-paper);
+  background-image: radial-gradient(var(--color-ink) 1px, transparent 0);
   background-size: calc(var(--density) * 1px) calc(var(--density) * 1px);
   background-position: calc(var(--density) * -0.5px)
     calc(var(--density) * -0.5px);
@@ -292,7 +333,7 @@ label:not(.no-colon)::after {
 
 .grid-table th,
 .grid-table td {
-  border: 2px solid black;
+  border: 2px solid var(--color-ink);
   padding: calc((var(--line-height) - 2px) / 2) calc(1ch - 1px);
   line-height: var(--line-height);
   vertical-align: middle;

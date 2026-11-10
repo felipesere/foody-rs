@@ -64,9 +64,7 @@ function NewShoppinglist() {
             <input
               placeholder={"New shoppinglist"}
               type={"text"}
-              className={
-                "px-1ch py-0.5lh outline-0 border-black border-2 border-solid"
-              }
+              className={"px-1ch py-0.5lh border-ink border-2 border-solid"}
               name={field.name}
               id={field.name}
               value={field.state.value}
@@ -82,7 +80,7 @@ function NewShoppinglist() {
         selector={(state) => [state.canSubmit]}
         children={([canSubmit]) => (
           <button
-            className={"px-1ch ml-1ch bg-gray-300 shadow"}
+            className={"px-1ch ml-1ch bg-control shadow"}
             type={"submit"}
             id={"submit"}
             disabled={!canSubmit}
@@ -109,7 +107,7 @@ function FieldInfo({ field }: { field: AnyFieldApi }) {
 function Shoppinglist({ list }: { list: { name: string; id: number } }) {
   const removeShoppinglist = useRemoveShoppinglist();
   return (
-    <li className="flex flex-row justify-between shadow border-black border-solid border-2 px-1ch py-0.5lh col-span-2">
+    <li className="flex flex-row justify-between shadow border-ink border-solid border-2 px-1ch py-0.5lh col-span-2">
       <Link
         to={"/shoppinglist/$shoppinglistId"}
         params={{ shoppinglistId: list.id.toString() }}

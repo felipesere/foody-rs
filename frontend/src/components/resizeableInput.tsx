@@ -36,7 +36,7 @@ export function ResizingInput({
             value={value}
             className={classnames(
               className,
-              "border-none bg-transparent outline-2 -outline-offset-2 outline-dashed outline-amber-400 focus:outline",
+              "border-none bg-transparent outline-2 -outline-offset-2 outline-dashed outline-accent focus:outline",
             )}
             name={name}
             {...props}

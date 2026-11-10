@@ -25,7 +25,7 @@ export function FindIngredient(props: FindIngredientProps) {
     <Dropdown
       placeholder={props.placeholder}
       items={ingredients.data.ingredients}
-      dropdownClassnames={"border-gray-500 border-solid border-2"}
+      dropdownClassnames={"border-muted border-solid border-2"}
       onSelectedItem={props.onIngredient}
       {...extraProps}
     />

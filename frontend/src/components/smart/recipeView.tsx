@@ -242,10 +242,10 @@ export function Stars(props: {
   setRating: (n: number) => void;
 }) {
   function Star(props: { rating: number; idx: number; onClick: () => void }) {
-    const css = props.idx <= props.rating ? "text-amber-500" : "text-gray-300";
+    const css = props.idx <= props.rating ? "text-accent" : "text-faint";
     return (
       <span
-        className={`cursor-pointer ${css}  hover:text-amber-600`}
+        className={`cursor-pointer ${css}  hover:text-accent`}
         onClick={props.onClick}
       >
         *
@@ -286,7 +286,7 @@ function IngredientView(props: IngredientViewProps) {
   return (
     <li className="flex flex-row justify-between">
       {editing && <DeleteIcon className={"mr-2ch"} onClick={props.onRemove} />}
-      <p className="font-light text-gray-700 whitespace-nowrap overflow-hidden overflow-ellipsis">
+      <p className="font-light text-muted whitespace-nowrap overflow-hidden overflow-ellipsis">
         {props.ingredient}
       </p>
       <DottedLine />
@@ -497,7 +497,7 @@ function Input(props: InputProps) {
       value={value}
       className={classNames(
         props.className,
-        "border-none bg-transparent outline-2 -outline-offset-2 outline-dashed outline-amber-400 focus:outline",
+        "border-none bg-transparent outline-2 -outline-offset-2 outline-dashed outline-accent focus:outline",
       )}
     />
   );

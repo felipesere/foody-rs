@@ -254,7 +254,7 @@ function Search(props: SearchProps) {
     <div className={"flex flex-row"}>
       <input
         type="text"
-        className={"pl-1ch py-0.5lh bg-gray-200"}
+        className={"pl-1ch py-0.5lh bg-surface-muted"}
         placeholder={"anything..."}
         onChange={(e) => setTerm(e.target.value)}
         onKeyDown={(e) => {
@@ -265,7 +265,7 @@ function Search(props: SearchProps) {
       />
       <button
         type={"button"}
-        className={"borderless hover:bg-gray-300 pl-1ch"}
+        className={"borderless hover:bg-control pl-1ch"}
         onClick={() => props.onSubmit(term)}
       >
         <img
@@ -291,7 +291,7 @@ function RecipeView(props: RecipeProps) {
   const navigate = useNavigate({ from: "/recipes/" });
 
   return (
-    <li className="px-1ch py-1lh border-black border-solid border-2">
+    <li className="px-1ch py-1lh border-ink border-solid border-2">
       <p className="font-black uppercase tracking-wider">{props.recipe.name}</p>
       <ShowSource details={props.recipe} />
       <Stars
@@ -365,7 +365,7 @@ function IngredientView(props: { ingredient: RecipeIngredient }) {
   const { ingredient, quantities } = props.ingredient;
   return (
     <li className="flex flex-row justify-between">
-      <p className="font-light text-gray-700 whitespace-nowrap overflow-hidden overflow-ellipsis">
+      <p className="font-light text-muted whitespace-nowrap overflow-hidden overflow-ellipsis">
         {ingredient.name}
       </p>
       <DottedLine />

@@ -51,11 +51,11 @@ function EditTags(props: Props & EditableProps) {
   const ref = useRef<HTMLInputElement>(null);
   let batchTags = allTags.map((t) => {
     const existingTag = props.tags.includes(t);
-    const color = existingTag ? `text-black` : `text-gray-400`;
+    const color = existingTag ? `text-ink` : `text-faint`;
     return (
       <p
         onClick={() => props.onSetTags(toggle(props.tags, t, existingTag))}
-        className={`bg-white cursor-pointer ${color}`}
+        className={`bg-paper cursor-pointer ${color}`}
       >
         #{t}
       </p>
@@ -125,7 +125,7 @@ export function TagsTable(props: {
           const ingredient = cell.row.original;
           let batchTags = knownTags.map((t) => {
             const existingTag = ingredient.tags.includes(t);
-            const color = existingTag ? `text-black` : `text-gray-400`;
+            const color = existingTag ? `text-ink` : `text-faint`;
             const tags = existingTag
               ? ingredient.tags.filter((tag) => tag != t)
               : [...ingredient.tags, t];
@@ -133,7 +133,7 @@ export function TagsTable(props: {
             return (
               <span
                 onClick={() => toggleTags(ingredient.id, tags)}
-                className={`bg-white border-2 px-2ch mr-2ch ${color}`}
+                className={`bg-paper border-2 px-2ch mr-2ch ${color}`}
               >
                 {t}
               </span>
@@ -141,7 +141,7 @@ export function TagsTable(props: {
           });
           let ownTags = ingredient.tags.map((t) => {
             return (
-              <span className={`bg-white border-2 px-1ch mr-2ch`}>{t}</span>
+              <span className={`bg-paper border-2 px-1ch mr-2ch`}>{t}</span>
             );
           });
           return (
@@ -173,7 +173,7 @@ export function TagsTable(props: {
         {table.getRowModel().rows.map((row) => (
           <tr
             key={row.id}
-            className={"hover:bg-slate-400 even:bg-gray-100 odd:bg-white"}
+            className={"hover:bg-hover even:bg-surface odd:bg-paper"}
           >
             {row
               .getVisibleCells()
