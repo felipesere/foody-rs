@@ -1,0 +1,21 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Login":
+        - /url: /login
+- heading "Login" [level=3]
+- paragraph: Sign in with your Pocket ID passkey.
+- button "Sign in"
+- region "Notifications alt+T"

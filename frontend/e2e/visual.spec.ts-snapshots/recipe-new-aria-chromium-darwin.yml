@@ -1,0 +1,45 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- textbox "New Name..."
+- radio "Book" [checked]
+- text: Book
+- radio "Website"
+- text: Website
+- textbox "Book title..."
+- text: p.
+- spinbutton: "0"
+- paragraph: "Rating:"
+- text: "*****"
+- paragraph: "#baking"
+- paragraph: "#dessert"
+- paragraph: "#soup"
+- textbox "New tag"
+- button "Add"
+- paragraph: "Duration:"
+- textbox: ...
+- separator
+- paragraph: "Ingredients:"
+- list:
+  - list
+- textbox "ingredient..."
+- textbox "e.g. 200g"
+- button "Add" [disabled]
+- separator
+- button "Save"
+- button "Cancel"
+- region "Notifications alt+T"

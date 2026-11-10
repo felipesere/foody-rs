@@ -1,0 +1,62 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- group:
+  - button "New Recipe"
+  - button "Mass edit tags"
+  - group "Filter":
+    - text: Filter
+    - button "Select tags"
+    - button "By book title"
+    - list
+    - paragraph: Rating
+    - text: "*****"
+  - group "Word Search":
+    - text: Word Search
+    - textbox "anything..."
+    - button "Magnifying glass symbolising a search":
+      - img "Magnifying glass symbolising a search"
+- list:
+  - listitem:
+    - paragraph: Banana bread
+    - paragraph: Baking Basics
+    - paragraph: p.42
+    - text: "*****"
+    - paragraph: ⏲ 1h
+    - separator
+    - list:
+      - listitem: "#baking"
+      - listitem: "#dessert"
+    - separator
+    - button "View"
+    - button "Details"
+    - button "Add"
+    - button "Delete"
+  - listitem:
+    - paragraph: Tomato soup
+    - link "soup.example.com":
+      - /url: https://soup.example.com/tomato
+    - text: "*****"
+    - separator
+    - list:
+      - listitem: "#soup"
+    - separator
+    - button "View"
+    - button "Details"
+    - button "Add"
+    - button "Delete"
+- region "Notifications alt+T"

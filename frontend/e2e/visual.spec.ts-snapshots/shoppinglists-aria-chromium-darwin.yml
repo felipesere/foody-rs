@@ -1,0 +1,29 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- textbox "New shoppinglist"
+- button "Create"
+- list:
+  - listitem:
+    - link "Party":
+      - /url: /shoppinglist/:id
+    - button "≡"
+  - listitem:
+    - link "Weekly shop":
+      - /url: /shoppinglist/:id
+    - button "≡"
+- region "Notifications alt+T"

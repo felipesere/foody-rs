@@ -1,0 +1,69 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- text: ▶
+- button "More..."
+- link "Fullscreen":
+  - /url: /shoppinglist/:id/fullscreen?index=0
+- group "Add ingredient":
+  - text: Add ingredient
+  - textbox "ingredient..."
+  - textbox "e.g. 200g"
+  - button "Add" [disabled]
+- group "Filter and Sort":
+  - text: Filter and Sort
+  - radio "None"
+  - text: None
+  - radio "By Aisle" [checked]
+  - text: By Aisle
+  - radio "By Recipe"
+  - text: By Recipe
+- checkbox "Show progress bar"
+- text: Show progress bar
+- button "Clear checked items"
+- group "Recipes":
+  - text: Recipes
+  - list
+- list:
+  - separator
+  - text: Produce
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox
+    - paragraph: Apples
+    - paragraph: 6x
+    - text: ▶
+  - separator
+  - text: Bakery
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox [checked]
+    - paragraph: Bread
+    - paragraph: 1x
+    - text: ▶
+  - separator
+  - text: No Aisle
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox
+    - paragraph: Flour
+    - paragraph: 500g
+    - text: ▶
+- region "Notifications alt+T"

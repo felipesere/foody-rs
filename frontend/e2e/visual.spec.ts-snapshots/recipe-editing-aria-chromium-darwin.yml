@@ -1,0 +1,56 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- textbox "New Name...": Banana bread
+- radio "Book" [checked]
+- text: Book
+- radio "Website"
+- text: Website
+- textbox "Baking Basics"
+- text: p.
+- spinbutton: "42"
+- paragraph: "Rating:"
+- text: "*****"
+- paragraph: "#baking"
+- paragraph: "#dessert"
+- paragraph: "#soup"
+- textbox "New tag"
+- button "Add"
+- paragraph: "Duration:"
+- textbox: 1h
+- separator
+- paragraph: "Ingredients:"
+- list:
+  - list:
+    - listitem:
+      - button "Delete": ⓧ
+      - paragraph: Apples
+      - textbox: 2x
+  - list:
+    - listitem:
+      - button "Delete": ⓧ
+      - paragraph: Flour
+      - textbox: 300g
+- textbox "ingredient..."
+- textbox "e.g. 200g"
+- button "Add" [disabled]
+- separator
+- button "Save"
+- button "Cancel"
+- button "Add to Shoppinglist"
+- button "Add to Mealplan"
+- region "Notifications alt+T"

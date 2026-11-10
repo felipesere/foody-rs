@@ -1,0 +1,48 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- text: ▶
+- button "More..."
+- list:
+  - separator
+  - text: Produce
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox
+    - paragraph: Apples
+    - paragraph: 6x
+    - text: ▶
+  - separator
+  - text: Bakery
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox [checked]
+    - paragraph: Bread
+    - paragraph: 1x
+    - text: ▶
+  - separator
+  - text: No Aisle
+  - separator
+  - listitem:
+    - text: ⠿
+    - checkbox
+    - paragraph: Flour
+    - paragraph: 500g
+    - text: ▶
+- region "Notifications alt+T"

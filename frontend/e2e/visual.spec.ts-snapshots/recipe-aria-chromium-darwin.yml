@@ -1,0 +1,42 @@
+- navigation:
+  - list:
+    - listitem:
+      - link "Meal plan":
+        - /url: /mealplan
+    - listitem:
+      - link "Shopping":
+        - /url: /
+    - listitem:
+      - link "Ingredients":
+        - /url: /ingredients
+    - listitem:
+      - link "Recipes":
+        - /url: /recipes
+    - listitem:
+      - link "Visual":
+        - /url: /login
+- heading "Banana bread" [level=1]
+- paragraph: Baking Basics
+- paragraph: p.42
+- paragraph: "Rating:"
+- text: "*****"
+- list:
+  - listitem: "#baking"
+  - listitem: "#dessert"
+- paragraph: "Duration: 1h"
+- separator
+- paragraph: "Ingredients:"
+- list:
+  - list:
+    - listitem:
+      - paragraph: Apples
+      - paragraph: 2x
+  - list:
+    - listitem:
+      - paragraph: Flour
+      - paragraph: 300g
+- separator
+- button "Edit"
+- button "Add to Shoppinglist"
+- button "Add to Mealplan"
+- region "Notifications alt+T"
