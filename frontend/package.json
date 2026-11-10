@@ -14,7 +14,8 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "fmt": "biome format . --write",
-    "test": "NODE_OPTIONS='--no-deprecation' vitest run"
+    "test": "NODE_OPTIONS='--no-deprecation' vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

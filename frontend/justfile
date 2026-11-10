@@ -20,3 +20,7 @@ build: install
 
 install:
   npm install
+
+# Playwright against a real Rails (test env, e2e.sqlite3) + Vite dev server
+e2e:
+  npx playwright test

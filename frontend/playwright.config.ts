@@ -1,49 +1,43 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const FRONTEND = "http://localhost:5173";
+const BACKEND = "http://localhost:3000";
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+// The Rails API runs in its `test` env against a dedicated sqlite file, so the
+// e2e run never touches the development database or the one rspec uses.
+const backendEnv = {
+  RAILS_ENV: "test",
+  DATABASE_URL: "sqlite3:storage/e2e.sqlite3",
+};
+
 export default defineConfig({
-  testDir: './e2e',
-  /* Run tests in files in parallel */
+  testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  reporter: process.env.CI ? "html" : "list",
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://localhost:5173',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    baseURL: FRONTEND,
+    trace: "on-first-retry",
   },
-
-  /* Configure projects for major browsers */
-  projects: [
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      command: "bin/rails server -p 3000",
+      cwd: "../backend",
+      env: backendEnv,
+      url: `${BACKEND}/up`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      // MODE=test points the SPA at the Rails server on :3000.
+      command: "npx vite --mode test --port 5173 --strictPort",
+      url: FRONTEND,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
     },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });
