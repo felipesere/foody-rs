@@ -7,6 +7,7 @@ import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster } from "sonner";
 import "./index.css";
+import { RouteError, RouteNotFound, RoutePending } from "./routeStates.tsx";
 import { routeTree } from "./routeTree.gen";
 
 const queryClient = new QueryClient({
@@ -36,6 +37,10 @@ const router = createRouter({
     queryClient,
   },
   routeTree,
+  defaultPendingComponent: RoutePending,
+  defaultPendingMs: 300,
+  defaultErrorComponent: RouteError,
+  defaultNotFoundComponent: RouteNotFound,
 });
 
 declare module "@tanstack/react-router" {
