@@ -62,6 +62,17 @@ const router = createRouter({
   defaultNotFoundComponent: RouteNotFound,
 });
 
+function ToastIcon(props: { glyph: string }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block min-w-2ch text-center border-solid border-current border-2 leading-none"
+    >
+      {props.glyph}
+    </span>
+  );
+}
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
@@ -87,14 +98,28 @@ if (rootElement && !rootElement.innerHTML) {
         <RouterProvider router={router} />
         <ReactQueryDevtools initialIsOpen={false} />
         <Toaster
-          toastOptions={{
-            classNames: {
-              toast: "bg-paper border-solid border-ink border-2 px-2ch py-2lh",
-              closeButton: "bg-paper",
-            },
-          }}
           position={"top-right"}
           closeButton
+          icons={{
+            success: <ToastIcon glyph={"\u2713"} />,
+            info: <ToastIcon glyph={"i"} />,
+            warning: <ToastIcon glyph={"!"} />,
+            error: <ToastIcon glyph={"!"} />,
+          }}
+          toastOptions={{
+            // Sonner's own stylesheet outranks utility classes, so switch it
+            // off and style the toast like every other box in the app.
+            unstyled: true,
+            classNames: {
+              toast:
+                "relative flex w-full items-start gap-1ch bg-paper text-ink font-mono border-solid border-ink border-2 px-1ch py-0.5lh shadow",
+              error: "border-error! text-error!",
+              icon: "shrink-0",
+              content: "min-w-0",
+              closeButton:
+                "order-last ml-auto shrink-0 px-1ch min-h-1lh text-ink bg-control shadow cursor-pointer",
+            },
+          }}
         />
       </QueryClientProvider>
     </StrictMode>,
