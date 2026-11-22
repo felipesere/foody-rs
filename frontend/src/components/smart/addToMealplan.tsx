@@ -1,5 +1,6 @@
 import { type Mealplan, useMealplans } from "../../api/v1/mealplans.ts";
 import { Popup } from "../popup.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
 type MealPlanIdentifier = Pick<Mealplan, "id" | "name">;
 
@@ -26,12 +27,15 @@ export function AddToMealPlan(props: Props) {
 }
 
 export function PickMealplan(props: Props) {
-  const { isLoading, data } = useMealplans();
+  return (
+    <QueryBoundary what="meal plans">
+      <MealplanChoices {...props} />
+    </QueryBoundary>
+  );
+}
 
-  if (isLoading || !data) {
-    return <p>Loading...</p>;
-  }
-
+function MealplanChoices(props: Props) {
+  const { data } = useMealplans();
   const meal_plans = data.mealplans.slice(0, 5);
 
   return (

@@ -5,19 +5,26 @@ import {
 } from "../../api/v1/ingredient.ts";
 import type { Shoppinglist } from "../../api/v1/shoppinglists.ts";
 import { MultiSelect } from "../multiselect.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
-export function SelectTags(props: {
+type SelectTagsProps = {
   ingredientId: Ingredient["id"];
   currentTags: string[];
   shoppinglistId?: Shoppinglist["id"];
-}) {
-  const tags = useIngredientTags();
+};
+
+export function SelectTags(props: SelectTagsProps) {
+  return (
+    <QueryBoundary what="tags">
+      <TagMultiSelect {...props} />
+    </QueryBoundary>
+  );
+}
+
+function TagMultiSelect(props: SelectTagsProps) {
+  const knownTags = useIngredientTags().data;
   const updateIngredient = useUpdateIngredient();
 
-  if (!tags.data) {
-    return <p>Loading...</p>;
-  }
-  const knownTags = tags.data;
   return (
     <MultiSelect
       label={"Select tags"}

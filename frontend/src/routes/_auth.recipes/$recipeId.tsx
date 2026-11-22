@@ -145,15 +145,6 @@ function RecipePage() {
 
   const [changes, setChanges] = useState<Change[]>([]);
 
-  // TODO: needs to be lower inside of layout... but we will get there
-  if (recipeData.isLoading || ingredientData.isLoading) {
-    return <p>Loading</p>;
-  }
-
-  if (!recipeData.data || !ingredientData.data) {
-    return <p>Error</p>;
-  }
-
   const knownIngredients = ingredientData.data.ingredients;
   const recipe = applyChanges(
     changes,

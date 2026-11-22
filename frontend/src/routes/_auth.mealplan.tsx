@@ -21,6 +21,7 @@ import { DeleteButton } from "../components/deleteButton.tsx";
 import { Dropdown, type DropdownProps } from "../components/dropdown.tsx";
 import { FieldSet } from "../components/fieldset.tsx";
 import { KebabMenu } from "../components/kebabMenu.tsx";
+import { QueryBoundary } from "../components/queryBoundary.tsx";
 import { AddToShoppinglist } from "../components/smart/addToShoppinglist.tsx";
 import { Toggle } from "../components/toggle.tsx";
 
@@ -39,14 +40,6 @@ function MealPlanPage() {
   const all = useMealplans();
   const recipes = useRecipes();
   const remove = useDeleteMealplan();
-
-  if (all.isPending || recipes.isPending) {
-    return "Loading...";
-  }
-
-  if (!all.data || !recipes.data) {
-    return "No data?";
-  }
 
   const selected =
     all.data.mealplans.find((plan) => plan.id === search.mealPlan) ||
@@ -353,11 +346,15 @@ type FindRecipeProps = {
 };
 
 export function FindRecipe(props: FindRecipeProps) {
-  const recipes = useRecipes();
+  return (
+    <QueryBoundary what="recipes">
+      <RecipeDropdown {...props} />
+    </QueryBoundary>
+  );
+}
 
-  if (!recipes.data) {
-    return null;
-  }
+function RecipeDropdown(props: FindRecipeProps) {
+  const recipes = useRecipes();
 
   return (
     <Dropdown

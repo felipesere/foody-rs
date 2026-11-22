@@ -76,7 +76,7 @@ export function ShoppingPage() {
   const queryClient = useQueryClient();
   const { drag, handleProps } = useSectionDrag(
     async (ingredientId, section) => {
-      const aisle = aisles.data?.aisles.find((a) => a.name === section);
+      const aisle = aisles.data.aisles.find((a) => a.name === section);
       if (!aisle && section !== NO_AISLE) return;
 
       // Move the item right away; the 2s poll must not overwrite it meanwhile.
@@ -109,14 +109,6 @@ export function ShoppingPage() {
     },
   );
 
-  if (shoppinglist.isLoading || !recipes.data) {
-    return <p>Loading</p>;
-  }
-
-  if (shoppinglist.isError || recipes.isError) {
-    return <p>Failed to load shoppinglist or recipes</p>;
-  }
-
   const allRecipes =
     recipes.data.recipes.reduce(
       (acc, recipe) => {
@@ -127,7 +119,7 @@ export function ShoppingPage() {
     ) || {};
 
   let sections: Section[] = [];
-  const items = shoppinglist.data?.ingredients || [];
+  const items = shoppinglist.data.ingredients;
   switch (grouping) {
     case "none":
       sections = [{ name: "Items", items: items }];
@@ -152,11 +144,10 @@ export function ShoppingPage() {
   const dropSection = (name: string) =>
     grouping === Grouping.ByAisle ? { [SECTION_ATTRIBUTE]: name } : {};
 
-  const inBasket =
-    shoppinglist.data?.ingredients.filter((i) => i.in_basket) || [];
+  const inBasket = shoppinglist.data.ingredients.filter((i) => i.in_basket);
 
   const fraction =
-    (inBasket.length / (shoppinglist.data?.ingredients.length || 1)) * 100;
+    (inBasket.length / (shoppinglist.data.ingredients.length || 1)) * 100;
 
   return (
     <div className="content-grid space-y-1lh pb-10lh">

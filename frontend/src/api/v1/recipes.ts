@@ -1,4 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
 import { humanize } from "../../quantities.ts";
@@ -82,7 +86,7 @@ export type UnstoredRecipe = DistributiveOmit<Recipe, "id" | "ingredients"> & {
 };
 
 export function useRecipes() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["recipes"],
     queryFn: async () =>
       v.parse(RecipesSchema, await http.get("api/v1/recipes").json()),
@@ -90,7 +94,7 @@ export function useRecipes() {
 }
 
 export function useRecipe(id: number) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["recipe", id],
     queryFn: async () =>
       v.parse(RecipeSchema, await http.get(`api/v1/recipes/${id}`).json()),
@@ -98,7 +102,7 @@ export function useRecipe(id: number) {
 }
 
 export function useRecipeTags() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["recipes_tags"],
     queryFn: async () =>
       v.parse(TagsSchema, await http.get("api/v1/recipes/tags").json()),

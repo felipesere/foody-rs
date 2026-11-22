@@ -7,19 +7,26 @@ import { ButtonGroup } from "../buttonGroup.tsx";
 import { Divider } from "../divider.tsx";
 import { InputWithButton } from "../inputWithButton.tsx";
 import { Popup } from "../popup.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
-export function SelectAisle(props: {
+type SelectAisleProps = {
   ingredientId: Ingredient["id"];
   currentAisle: Aisle | null;
   shoppinglistId?: Shoppinglist["id"];
-}) {
+};
+
+export function SelectAisle(props: SelectAisleProps) {
+  return (
+    <QueryBoundary what="aisles">
+      <AisleChoice {...props} />
+    </QueryBoundary>
+  );
+}
+
+function AisleChoice(props: SelectAisleProps) {
   const aisles = useAisles();
   const newAisle = useCreateAisle();
   const editIngredient = useUpdateIngredient();
-
-  if (!aisles.data || aisles.error) {
-    return <p>Loading Aisles...</p>;
-  }
 
   return (
     <InnerSelectAisle

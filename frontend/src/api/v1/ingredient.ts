@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import * as v from "valibot";
 import { AisleSchema } from "./aisles.ts";
 import { http, useApiMutation } from "./index.ts";
@@ -24,7 +24,7 @@ export const IngredientsSchema = v.strictObject({
 });
 
 export function useIngredients() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["ingredients"],
     queryFn: async () =>
       v.parse(IngredientsSchema, await http.get("api/v1/ingredients").json()),
@@ -32,7 +32,7 @@ export function useIngredients() {
 }
 
 export function useIngredientTags() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["tags"],
     queryFn: async () =>
       v.parse(TagsSchema, await http.get("api/v1/ingredients/tags").json()),

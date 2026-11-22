@@ -9,25 +9,32 @@ import { Button } from "../button.tsx";
 import { ButtonGroup } from "../buttonGroup.tsx";
 import { Divider } from "../divider.tsx";
 import { Popup } from "../popup.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
-export function SelectStoredIn(props: {
+type SelectStoredInProps = {
   ingredientId: Ingredient["id"];
   currentStoredIn: string | null;
   shoppinglistId?: Shoppinglist["id"];
-}) {
+};
+
+export function SelectStoredIn(props: SelectStoredInProps) {
+  return (
+    <QueryBoundary what="storage locations">
+      <StorageChoice {...props} />
+    </QueryBoundary>
+  );
+}
+
+function StorageChoice(props: SelectStoredInProps) {
   const storages = useStorages();
   const editIngredient = useUpdateIngredient();
-
-  if (!storages.data || storages.error) {
-    return <p>Loading...</p>;
-  }
 
   return (
     <InnerSelectStorage
       items={storages.data.storages.map((a) => a.name)}
       selected={props.currentStoredIn}
       onItemsSelected={(item) => {
-        let storage = storages.data?.storages.find((s) => s.name === item);
+        let storage = storages.data.storages.find((s) => s.name === item);
         let value = storage?.id ?? null;
         editIngredient.mutate({
           ingredient_id: props.ingredientId,

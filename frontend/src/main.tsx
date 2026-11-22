@@ -7,6 +7,7 @@ import {
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { HTTPError } from "ky";
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster, toast } from "sonner";
@@ -25,6 +26,12 @@ const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
+      // A request the server rejected will be rejected again; only retry once
+      // when the server or the network might just have hiccuped, so a real
+      // failure reaches the error panel in about a second.
+      retry: (failures, error) =>
+        failures < 1 &&
+        !(error instanceof HTTPError && error.response.status < 500),
       gcTime: 1000 * 60 * 60 * 24 * 7, // 1week
     },
   },

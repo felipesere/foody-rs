@@ -40,18 +40,10 @@ export const Route = createFileRoute("/_auth/recipes/")({
 
 export function RecipesPage() {
   const { search, massEditTags } = Route.useSearch();
-  const { data, isLoading, isError } = useRecipes();
+  const { data } = useRecipes();
   const navigate = useNavigate({ from: Route.fullPath });
 
   const allTags = useRecipeTags();
-
-  if (isError) {
-    return <p>Error</p>;
-  }
-
-  if (isLoading || !(allTags.data && data?.recipes)) {
-    return <p>Loading</p>;
-  }
 
   const recipes = filterRecipes(data.recipes, search);
   recipes.sort((a, b) =>

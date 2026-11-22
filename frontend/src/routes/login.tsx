@@ -19,6 +19,7 @@ import { ButtonGroup } from "../components/buttonGroup.tsx";
 import { Divider } from "../components/divider.tsx";
 import { Editable } from "../components/editable.tsx";
 import { Pill } from "../components/pill.tsx";
+import { QueryBoundary } from "../components/queryBoundary.tsx";
 import { FindIngredient } from "../components/smart/findIngredient.tsx";
 
 const RedirectAfterLoginSchema = v.object({
@@ -58,7 +59,9 @@ function UserDetails(props: { user: User }) {
           Sign out
         </button>
       </div>
-      <AdminPanel />
+      <QueryBoundary what="admin tools">
+        <AdminPanel />
+      </QueryBoundary>
     </>
   );
 }
@@ -82,10 +85,6 @@ function Login() {
 
 function AdminPanel() {
   const aisles = useAisles();
-
-  if (!aisles.data) {
-    return <p>Loading aisles...</p>;
-  }
 
   return (
     <div className={"flex flex-col gap-4ch"}>

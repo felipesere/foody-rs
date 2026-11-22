@@ -1,6 +1,7 @@
 import { type Ingredient, useIngredients } from "../../api/v1/ingredient.ts";
 import type { DropdownProps } from "../dropdown.tsx";
 import { Dropdown } from "../dropdown.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
 type FindIngredientProps = {
   placeholder: string;
@@ -10,11 +11,15 @@ type FindIngredientProps = {
 };
 
 export function FindIngredient(props: FindIngredientProps) {
-  const ingredients = useIngredients();
+  return (
+    <QueryBoundary what="ingredients">
+      <IngredientDropdown {...props} />
+    </QueryBoundary>
+  );
+}
 
-  if (!ingredients.data) {
-    return null;
-  }
+function IngredientDropdown(props: FindIngredientProps) {
+  const ingredients = useIngredients();
 
   const extraProps = {
     ...(props.onNewIngredient ? { onNewItem: props.onNewIngredient } : {}),

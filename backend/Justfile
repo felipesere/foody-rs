@@ -1,2 +1,5 @@
 test:
   bundle exec rspec --format progress
+
+run:
+  bundle exec bin/rails server

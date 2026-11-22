@@ -14,20 +14,17 @@ export const Route = createFileRoute("/_auth/")({
 });
 
 export function ShoppingPage() {
-  // const data = useAllShoppinglists();
-  const data = useShoppinglists();
+  const { shoppinglists } = useShoppinglists().data;
 
   return (
     <div className="content-grid space-y-2lh">
       <NewShoppinglist />
       <ul className="grid max-w-md gap-x-1ch gap-y-1lh">
-        {!data.data || data.isLoading
-          ? "Loading"
-          : data.data.shoppinglists
-              .sort(
-                (a, b) => b.last_updated.getTime() - a.last_updated.getTime(),
-              )
-              .map((list) => <Shoppinglist key={list.name} list={list} />)}
+        {[...shoppinglists]
+          .sort((a, b) => b.last_updated.getTime() - a.last_updated.getTime())
+          .map((list) => (
+            <Shoppinglist key={list.name} list={list} />
+          ))}
       </ul>
     </div>
   );

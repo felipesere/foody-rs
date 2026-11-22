@@ -1,4 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
 import { AisleSchema } from "./aisles.ts";
@@ -67,7 +71,7 @@ export const listKey = (shoppinglistId: number) => [
 ];
 
 export function useShoppinglists() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["shoppinglists"],
     queryFn: async () =>
       v.parse(
@@ -105,7 +109,7 @@ export function useRemoveShoppinglist() {
 }
 
 export function useShoppinglist(shoppinglistId: number) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: listKey(shoppinglistId),
     refetchInterval: 2000, // ms
     refetchIntervalInBackground: true,

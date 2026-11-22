@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as v from "valibot";
 import { http, TimestampSchema, useApiMutation } from "./index.ts";
@@ -43,7 +43,7 @@ export const MealplansSchema = v.strictObject({
 });
 
 export function useMealplans() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["mealplans"],
     queryFn: async () => {
       const parsed = v.parse(

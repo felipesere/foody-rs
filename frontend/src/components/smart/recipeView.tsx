@@ -21,6 +21,7 @@ import { Divider } from "../divider.tsx";
 import { DottedLine } from "../dottedLine.tsx";
 import { Dropdown } from "../dropdown.tsx";
 import { Labeled } from "../Labeled.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 import { EditableTag } from "../tags.tsx";
 import { AddToMealPlan } from "./addToMealplan.tsx";
 import { AddToShoppinglist } from "./addToShoppinglist.tsx";
@@ -54,10 +55,6 @@ export function RecipeView(props: RecipeViewProps) {
   const recipe = props.recipe;
 
   const allRecipeTags = useRecipeTags();
-
-  if (!allRecipeTags.data) {
-    return null;
-  }
 
   return (
     <div className="content-grid space-y-2lh pb-10lh">
@@ -306,17 +303,23 @@ function IngredientView(props: IngredientViewProps) {
   );
 }
 
-function BookSource(props: {
+type BookSourceProps = {
   source: { page: number | null; title: string | null };
   onTitleChange: (title: string) => void;
   onPageChange: (page: number) => void;
   onBlur: () => void;
-}) {
+};
+
+function BookSource(props: BookSourceProps) {
+  return (
+    <QueryBoundary what="book titles">
+      <BookFields {...props} />
+    </QueryBoundary>
+  );
+}
+
+function BookFields(props: BookSourceProps) {
   const recipes = useRecipes();
-  // const recipes = useAllRecipes();
-  if (recipes.error || !recipes.data) {
-    return <p>Loading...</p>;
-  }
 
   const names = recipes.data.recipes.flatMap((recipe) =>
     recipe.name ? [recipe.name] : [],

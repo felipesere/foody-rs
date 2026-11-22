@@ -39,7 +39,7 @@ export function FullscreenPage() {
   const checkItem = useUpdateItem();
   const deleteItem = useDeleteItem();
 
-  const ingredients = shoppinglist.data?.ingredients || [];
+  const ingredients = shoppinglist.data.ingredients;
   const safeIndex = Math.min(index, ingredients.length - 1);
   const currentIngredient = ingredients[safeIndex];
   const navigate = useNavigate({ from: Route.fullPath });
@@ -120,22 +120,6 @@ export function FullscreenPage() {
 
   if (!isMicrophoneAvailable) {
     return <span>Can't access the mic</span>;
-  }
-
-  if (shoppinglist.isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-4xl">Loading...</p>
-      </div>
-    );
-  }
-
-  if (shoppinglist.isError) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-4xl text-error">Failed to load shoppinglist</p>
-      </div>
-    );
   }
 
   if (ingredients.length === 0) {

@@ -3,6 +3,7 @@ import {
   useShoppinglists,
 } from "../../api/v1/shoppinglists.ts";
 import { Popup } from "../popup.tsx";
+import { QueryBoundary } from "../queryBoundary.tsx";
 
 type ShoppinglistIdentifier = Pick<Shoppinglist, "id" | "name">;
 
@@ -32,12 +33,15 @@ export function AddToShoppinglist(props: Props) {
 }
 
 export function PickShoppinglist(props: Props) {
-  const { isLoading, data } = useShoppinglists();
+  return (
+    <QueryBoundary what="shopping lists">
+      <ShoppinglistChoices {...props} />
+    </QueryBoundary>
+  );
+}
 
-  if (isLoading || !data) {
-    return <p>Loading...</p>;
-  }
-
+function ShoppinglistChoices(props: Props) {
+  const { data } = useShoppinglists();
   const shoppinglists = data.shoppinglists.slice(0, 5);
 
   return (

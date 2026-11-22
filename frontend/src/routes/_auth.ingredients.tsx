@@ -22,6 +22,7 @@ import { ButtonGroup } from "../components/buttonGroup.tsx";
 import { Divider } from "../components/divider.tsx";
 import { FieldSet } from "../components/fieldset.tsx";
 import { MultiSelect } from "../components/multiselect.tsx";
+import { QueryBoundary } from "../components/queryBoundary.tsx";
 import { ResizingInput } from "../components/resizeableInput.tsx";
 import { AddToShoppinglist } from "../components/smart/addToShoppinglist.tsx";
 import { SelectAisle } from "../components/smart/selectAisle.tsx";
@@ -72,10 +73,6 @@ function IngredientsPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const ingredients = useIngredients();
   const allTags = useIngredientTags();
-
-  if (!ingredients.data || !allTags.data) {
-    return <p>Loading...</p>;
-  }
 
   const allAisles = new Set(
     ingredients.data.ingredients
@@ -166,7 +163,9 @@ function IngredientsPage() {
         <MassEditTags ingredients={filteredIngredients} />
       )}
       {massEdit === "storedIn" && (
-        <MassEditStoredIn ingredients={filteredIngredients} />
+        <QueryBoundary what="storage locations">
+          <MassEditStoredIn ingredients={filteredIngredients} />
+        </QueryBoundary>
       )}
       {massEdit === undefined && <Overview ingredients={filteredIngredients} />}
     </div>
@@ -372,10 +371,6 @@ function MassEditStoredIn(props: { ingredients: Ingredient[] }) {
 
   const knownStorageLocations = useStorages();
   const editIngredient = useUpdateIngredient();
-
-  if (!knownStorageLocations.data || knownStorageLocations.isLoading) {
-    return "Loading";
-  }
 
   let storageLocations = knownStorageLocations.data.storages.sort(
     (a, b) => a?.name.localeCompare(b?.name || "") || 0,

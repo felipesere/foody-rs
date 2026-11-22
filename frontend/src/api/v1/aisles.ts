@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import * as v from "valibot";
 import { http, useApiMutation } from "./index.ts";
 
@@ -15,7 +15,7 @@ export const AislesSchema = v.strictObject({
 });
 
 export function useAisles() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["aisles"],
     queryFn: async () =>
       v.parse(AislesSchema, await http.get("api/v1/aisles").json()),

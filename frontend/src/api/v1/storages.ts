@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import * as v from "valibot";
 import { http, useApiMutation } from "./index.ts";
 
@@ -15,7 +15,7 @@ export const StoragesSchema = v.strictObject({
 });
 
 export function useStorages() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["storages"],
     queryFn: async () =>
       v.parse(StoragesSchema, await http.get("api/v1/storages").json()),
