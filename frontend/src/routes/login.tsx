@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import * as v from "valibot";
 import { type Aisle, useAisles, useReorderAisles } from "../api/v1/aisles.ts";
 import { exportFilename, useExport } from "../api/v1/export.ts";
-import { importErrorMessage, useImport } from "../api/v1/import.ts";
+import { useImport } from "../api/v1/import.ts";
 import { type Ingredient, useMergeIngredients } from "../api/v1/ingredient.ts";
 import {
   login,
@@ -125,8 +125,8 @@ function ExportData() {
         url: URL.createObjectURL(blob),
         filename: exportFilename(),
       });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Export failed");
+    } catch {
+      // The failure is already announced by the mutation cache.
     }
   };
 
@@ -179,8 +179,8 @@ function ImportData() {
         );
         form.reset();
         if (inputRef.current) inputRef.current.value = "";
-      } catch (err) {
-        toast.error(await importErrorMessage(err));
+      } catch {
+        // The failure is already announced by the mutation cache.
       }
     },
   });

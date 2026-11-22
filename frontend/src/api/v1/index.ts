@@ -4,7 +4,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import ky from "ky";
+import ky, { HTTPError, isNetworkError } from "ky";
 import * as v from "valibot";
 
 export const TimestampSchema = v.pipe(
@@ -28,6 +28,32 @@ export const http = ky.create({
   prefix: apiBase || "/",
   credentials: "include",
 });
+
+const ApiErrorSchema = v.object({ errors: v.array(v.string()) });
+
+/**
+ * A sentence a person can act on for any failed request. Rails reports
+ * validation failures as `{ errors: [...] }`; those messages are shown as they
+ * are. Everything else is described by what went wrong, not by the raw HTTP
+ * error.
+ */
+export function apiErrorMessage(error: unknown): string {
+  if (error instanceof HTTPError) {
+    // ky has already consumed the body; it keeps the parsed JSON on `data`.
+    const parsed = v.safeParse(ApiErrorSchema, error.data);
+    if (parsed.success && parsed.output.errors.length > 0) {
+      return parsed.output.errors.join("; ");
+    }
+    const status = error.response.status;
+    if (status === 401) return "Your session has ended. Please sign in again.";
+    if (status >= 500) return "The server had a problem. Please try again.";
+    return `The server rejected that request (${status}).`;
+  }
+  if (isNetworkError(error)) {
+    return "Could not reach the server. Check your connection.";
+  }
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
 
 /**
  * useMutation with built-in query invalidation. Pass `invalidates` a query key

@@ -1,16 +1,28 @@
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
+import { apiErrorMessage } from "./api/v1/index.ts";
 import "./index.css";
 import { RouteError, RouteNotFound, RoutePending } from "./routeStates.tsx";
 import { routeTree } from "./routeTree.gen";
 
 const queryClient = new QueryClient({
+  // One place that tells the user a write failed, so no mutation can fail
+  // silently. Hooks keep their own onError for rollbacks; this adds the toast.
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      toast.error(apiErrorMessage(error));
+    },
+  }),
   defaultOptions: {
     queries: {
       gcTime: 1000 * 60 * 60 * 24 * 7, // 1week
