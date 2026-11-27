@@ -8,11 +8,11 @@ import { PickMealplan } from "./addToMealplan.tsx";
 import { PickShoppinglist } from "./addToShoppinglist.tsx";
 
 type Props = {
-  recipeId: Recipe["id"];
+  recipe: Pick<Recipe, "id" | "name">;
 };
 
 export function AddtoEither(props: Props) {
-  const recipeId = props.recipeId;
+  const recipe = props.recipe;
   const addRecipe = useAddRecipe();
   const addMealToPlan = useAddMeal();
 
@@ -28,9 +28,12 @@ export function AddtoEither(props: Props) {
         <p className={"pb-1lh font-bold"}>Shoppinglist</p>
         <PickShoppinglist
           onSelect={(shoppinglist) => {
-            addRecipe.mutate({ shoppinglistId: shoppinglist.id, recipeId });
+            addRecipe.mutate({
+              shoppinglistId: shoppinglist.id,
+              recipeId: recipe.id,
+            });
             toast.success(
-              `Added ${recipeId} to shopping list ${shoppinglist.name}`,
+              `Added ${recipe.name} to shopping list ${shoppinglist.name}`,
             );
           }}
         />
@@ -39,13 +42,9 @@ export function AddtoEither(props: Props) {
         <PickMealplan
           onSelect={(mealPlan) => {
             addMealToPlan.mutate({
-              mealplanId: mealPlan.id,
-              details: {
-                kind: "from_recipe",
-                id: props.recipeId,
-              },
+              mealplan: mealPlan,
+              meal: { kind: "from_recipe", id: recipe.id, name: recipe.name },
             });
-            toast.success(`Added ${recipeId} to mealplan ${mealPlan.name}`);
           }}
         />
       </Popup.Pane>

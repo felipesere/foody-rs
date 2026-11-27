@@ -89,23 +89,35 @@ export function useClearMealplan() {
   });
 }
 
+/** A meal as the caller knows it: the name is only used to tell the user what
+ * was added; the API gets the `details` derived from it. */
+export type NamedMeal =
+  | { kind: "from_recipe"; id: number; name: string }
+  | { kind: "untracked"; name: string };
+
 export function useAddMeal() {
   return useApiMutation({
-    mutationFn: (vars: {
-      mealplanId: number;
-      details: MealDetails;
+    mutationFn: ({
+      mealplan,
+      meal,
+      section,
+    }: {
+      mealplan: Pick<Mealplan, "id" | "name">;
+      meal: NamedMeal;
       section?: string;
-    }) =>
-      http.post(`api/v1/mealplans/${vars.mealplanId}/meals`, {
-        json: { details: vars.details, section: vars.section },
-      }),
+    }) => {
+      const details: MealDetails =
+        meal.kind === "from_recipe"
+          ? { kind: "from_recipe", id: meal.id }
+          : { kind: "untracked", name: meal.name };
+      return http.post(`api/v1/mealplans/${mealplan.id}/meals`, {
+        json: { details, section },
+      });
+    },
     invalidates: ["mealplans"],
-    onSuccess: (_data, vars) => {
-      const what =
-        vars.details.kind === "from_recipe"
-          ? vars.details.id
-          : vars.details.name;
-      toast.info(`Added ${what} to mealplan ${vars.mealplanId}`);
+    // The only place that announces an added meal; callers must not toast too.
+    onSuccess: (_data, { meal, mealplan }) => {
+      toast.success(`Added ${meal.name} to mealplan ${mealplan.name}`);
     },
   });
 }

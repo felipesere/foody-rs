@@ -153,20 +153,14 @@ function ViewMealPlan(props: { mealPlan: Mealplan; recipes: Recipe[] }) {
             placeholder={"Recipe or thing..."}
             onRecipe={(r) => {
               addMeal.mutate({
-                mealplanId: mealPlan.id,
-                details: {
-                  kind: "from_recipe",
-                  id: r.id,
-                },
+                mealplan: mealPlan,
+                meal: { kind: "from_recipe", id: r.id, name: r.name },
               });
             }}
             onNonRecipe={(name) => {
               addMeal.mutate({
-                mealplanId: mealPlan.id,
-                details: {
-                  kind: "untracked",
-                  name,
-                },
+                mealplan: mealPlan,
+                meal: { kind: "untracked", name },
               });
             }}
           />

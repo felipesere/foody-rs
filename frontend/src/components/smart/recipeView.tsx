@@ -46,7 +46,7 @@ type RecipeViewProps = {
   onSetNote: (notes: string) => void;
   onSetDuration: (duration: string) => void;
   onAddToShoppinglist?: (shoppinglistId: Shoppinglist["id"]) => void;
-  onAddToMealPlan?: (mealplanId: Mealplan["id"]) => void;
+  onAddToMealPlan?: (mealplan: Pick<Mealplan, "id" | "name">) => void;
 };
 
 export function RecipeView(props: RecipeViewProps) {
@@ -112,7 +112,7 @@ export function RecipeView(props: RecipeViewProps) {
           <AddToMealPlan
             label={"Add to Mealplan"}
             onSelect={(plan) => {
-              props.onAddToMealPlan?.(plan.id);
+              props.onAddToMealPlan?.(plan);
             }}
           />
         )}

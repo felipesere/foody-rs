@@ -311,13 +311,10 @@ function RecipePage() {
             ]);
           }
         }}
-        onAddToMealPlan={(mealplanId) => {
+        onAddToMealPlan={(mealplan) => {
           addMealToPlan.mutate({
-            mealplanId,
-            details: {
-              kind: "from_recipe",
-              id,
-            },
+            mealplan,
+            meal: { kind: "from_recipe", id, name: recipe.name },
           });
         }}
         onAddToShoppinglist={(shoppinglistId) => {
