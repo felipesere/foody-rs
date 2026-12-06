@@ -99,11 +99,11 @@ export function useCreateShoppinglist() {
 
 export function useRemoveShoppinglist() {
   return useApiMutation({
-    mutationFn: (vars: { id: number }) =>
-      http.delete(`api/v1/shoppinglists/${vars.id}`),
-    invalidates: (vars) => [["shoppinglists"], listKey(vars.id)],
-    onSuccess: (_data, vars) => {
-      toast.success(`Removed shoppinglist ${vars.id}`);
+    mutationFn: (list: { id: number; name: string }) =>
+      http.delete(`api/v1/shoppinglists/${list.id}`),
+    invalidates: (list) => [["shoppinglists"], listKey(list.id)],
+    onSuccess: (_data, list) => {
+      toast.success(`Removed shoppinglist ${list.name}`);
     },
   });
 }

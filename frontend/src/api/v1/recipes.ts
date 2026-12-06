@@ -205,10 +205,11 @@ export function useUpdateRecipe() {
 
 export function useDeleteRecipe() {
   return useApiMutation({
-    mutationFn: (recipeId: number) => http.delete(`api/v1/recipes/${recipeId}`),
-    invalidates: (recipeId) => [["recipe", recipeId], ["recipes"]],
-    onSuccess: (_data, recipeId) => {
-      toast(`Deleted "${recipeId}"`);
+    mutationFn: (recipe: Pick<Recipe, "id" | "name">) =>
+      http.delete(`api/v1/recipes/${recipe.id}`),
+    invalidates: (recipe) => [["recipe", recipe.id], ["recipes"]],
+    onSuccess: (_data, recipe) => {
+      toast(`Deleted "${recipe.name}"`);
     },
   });
 }

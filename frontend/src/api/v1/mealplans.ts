@@ -146,16 +146,24 @@ export function useDeleteMeal() {
 
 export function useAddPlanToShoppinglist() {
   return useApiMutation({
-    mutationFn: (vars: { mealplanId: number; shoppinglistId: number }) =>
+    mutationFn: ({
+      mealplan,
+      shoppinglist,
+    }: {
+      mealplan: Pick<Mealplan, "id" | "name">;
+      shoppinglist: { id: number; name: string };
+    }) =>
       http.post(
-        `api/v1/mealplans/${vars.mealplanId}/shoppinglists/${vars.shoppinglistId}`,
+        `api/v1/mealplans/${mealplan.id}/shoppinglists/${shoppinglist.id}`,
       ),
-    invalidates: (vars) => [
+    invalidates: ({ shoppinglist }) => [
       ["mealplans"],
-      ["shoppinglist", vars.shoppinglistId],
+      ["shoppinglist", shoppinglist.id],
     ],
-    onSuccess: (_data, vars) => {
-      toast.info(`Added ${vars.mealplanId} to ${vars.shoppinglistId}`);
+    onSuccess: (_data, { mealplan, shoppinglist }) => {
+      toast.success(
+        `Added mealplan ${mealplan.name} to shoppinglist ${shoppinglist.name}`,
+      );
     },
   });
 }

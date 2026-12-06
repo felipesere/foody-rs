@@ -347,7 +347,7 @@ function RecipeView(props: RecipeProps) {
           Details
         </button>
         <AddtoEither recipe={props.recipe} />
-        <DeleteButton onClick={() => deleteRecipe.mutate(recipeId)} />
+        <DeleteButton onClick={() => deleteRecipe.mutate(props.recipe)} />
       </ButtonGroup>
     </li>
   );

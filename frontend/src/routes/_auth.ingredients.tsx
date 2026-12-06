@@ -251,13 +251,18 @@ function IngredientView(props: IngredientViewProps) {
         />
         <AddToShoppinglist
           onSelect={(shoppinglist) => {
-            addIngredient.mutate({
-              shoppinglistId: shoppinglist.id,
-              ingredient_id: props.ingredient.id,
-              quantity: "1x", // TODO
-            });
-            toast(
-              `Added "${props.ingredient.name}" to shoppinglist "${shoppinglist.name}"`,
+            addIngredient.mutate(
+              {
+                shoppinglistId: shoppinglist.id,
+                ingredient_id: props.ingredient.id,
+                quantity: "1x", // TODO
+              },
+              {
+                onSuccess: () =>
+                  toast(
+                    `Added "${props.ingredient.name}" to shoppinglist "${shoppinglist.name}"`,
+                  ),
+              },
             );
           }}
         />

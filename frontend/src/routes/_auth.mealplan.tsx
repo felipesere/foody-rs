@@ -144,8 +144,8 @@ function ViewMealPlan(props: { mealPlan: Mealplan; recipes: Recipe[] }) {
             label={"Add to Shoppinglist"}
             onSelect={(list) => {
               addToShoppinglist.mutate({
-                mealplanId: mealPlan.id,
-                shoppinglistId: list.id,
+                mealplan: mealPlan,
+                shoppinglist: list,
               });
             }}
           />

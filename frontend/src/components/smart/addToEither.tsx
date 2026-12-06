@@ -28,12 +28,14 @@ export function AddtoEither(props: Props) {
         <p className={"pb-1lh font-bold"}>Shoppinglist</p>
         <PickShoppinglist
           onSelect={(shoppinglist) => {
-            addRecipe.mutate({
-              shoppinglistId: shoppinglist.id,
-              recipeId: recipe.id,
-            });
-            toast.success(
-              `Added ${recipe.name} to shopping list ${shoppinglist.name}`,
+            addRecipe.mutate(
+              { shoppinglistId: shoppinglist.id, recipeId: recipe.id },
+              {
+                onSuccess: () =>
+                  toast.success(
+                    `Added ${recipe.name} to shopping list ${shoppinglist.name}`,
+                  ),
+              },
             );
           }}
         />
