@@ -17,6 +17,7 @@ import { Route as AuthMealplanRouteImport } from './routes/_auth.mealplan'
 import { Route as AuthRecipesIndexRouteImport } from './routes/_auth.recipes/index'
 import { Route as AuthRecipesRecipeIdRouteImport } from './routes/_auth.recipes/$recipeId'
 import { Route as AuthRecipesNewRouteImport } from './routes/_auth.recipes/new'
+import { Route as AuthRecipesRecipeIdCookRouteImport } from './routes/_auth.recipes/$recipeId_.cook'
 import { Route as AuthShoppinglistShoppinglistIdIndexRouteImport } from './routes/_auth.shoppinglist.$shoppinglistId.index'
 import { Route as AuthShoppinglistShoppinglistIdFullscreenRouteImport } from './routes/_auth.shoppinglist.$shoppinglistId.fullscreen'
 
@@ -59,6 +60,11 @@ const AuthRecipesNewRoute = AuthRecipesNewRouteImport.update({
   path: '/recipes/new',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthRecipesRecipeIdCookRoute = AuthRecipesRecipeIdCookRouteImport.update({
+  id: '/recipes/$recipeId_/cook',
+  path: '/recipes/$recipeId/cook',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthShoppinglistShoppinglistIdIndexRoute =
   AuthShoppinglistShoppinglistIdIndexRouteImport.update({
     id: '/shoppinglist/$shoppinglistId/',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/recipes/$recipeId': typeof AuthRecipesRecipeIdRoute
   '/recipes/new': typeof AuthRecipesNewRoute
   '/recipes/': typeof AuthRecipesIndexRoute
+  '/recipes/$recipeId/cook': typeof AuthRecipesRecipeIdCookRoute
   '/shoppinglist/$shoppinglistId/fullscreen': typeof AuthShoppinglistShoppinglistIdFullscreenRoute
   '/shoppinglist/$shoppinglistId/': typeof AuthShoppinglistShoppinglistIdIndexRoute
 }
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/recipes/$recipeId': typeof AuthRecipesRecipeIdRoute
   '/recipes/new': typeof AuthRecipesNewRoute
   '/recipes': typeof AuthRecipesIndexRoute
+  '/recipes/$recipeId/cook': typeof AuthRecipesRecipeIdCookRoute
   '/shoppinglist/$shoppinglistId/fullscreen': typeof AuthShoppinglistShoppinglistIdFullscreenRoute
   '/shoppinglist/$shoppinglistId': typeof AuthShoppinglistShoppinglistIdIndexRoute
 }
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/_auth/recipes/$recipeId': typeof AuthRecipesRecipeIdRoute
   '/_auth/recipes/new': typeof AuthRecipesNewRoute
   '/_auth/recipes/': typeof AuthRecipesIndexRoute
+  '/_auth/recipes/$recipeId_/cook': typeof AuthRecipesRecipeIdCookRoute
   '/_auth/shoppinglist/$shoppinglistId/fullscreen': typeof AuthShoppinglistShoppinglistIdFullscreenRoute
   '/_auth/shoppinglist/$shoppinglistId/': typeof AuthShoppinglistShoppinglistIdIndexRoute
 }
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/recipes/$recipeId'
     | '/recipes/new'
     | '/recipes/'
+    | '/recipes/$recipeId/cook'
     | '/shoppinglist/$shoppinglistId/fullscreen'
     | '/shoppinglist/$shoppinglistId/'
   fileRoutesByTo: FileRoutesByTo
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/recipes/$recipeId'
     | '/recipes/new'
     | '/recipes'
+    | '/recipes/$recipeId/cook'
     | '/shoppinglist/$shoppinglistId/fullscreen'
     | '/shoppinglist/$shoppinglistId'
   id:
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/_auth/recipes/$recipeId'
     | '/_auth/recipes/new'
     | '/_auth/recipes/'
+    | '/_auth/recipes/$recipeId_/cook'
     | '/_auth/shoppinglist/$shoppinglistId/fullscreen'
     | '/_auth/shoppinglist/$shoppinglistId/'
   fileRoutesById: FileRoutesById
@@ -207,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRecipesNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/recipes/$recipeId_/cook': {
+      id: '/_auth/recipes/$recipeId_/cook'
+      path: '/recipes/$recipeId/cook'
+      fullPath: '/recipes/$recipeId/cook'
+      preLoaderRoute: typeof AuthRecipesRecipeIdCookRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/shoppinglist/$shoppinglistId/': {
       id: '/_auth/shoppinglist/$shoppinglistId/'
       path: '/shoppinglist/$shoppinglistId'
@@ -231,6 +250,7 @@ interface AuthRouteChildren {
   AuthRecipesRecipeIdRoute: typeof AuthRecipesRecipeIdRoute
   AuthRecipesNewRoute: typeof AuthRecipesNewRoute
   AuthRecipesIndexRoute: typeof AuthRecipesIndexRoute
+  AuthRecipesRecipeIdCookRoute: typeof AuthRecipesRecipeIdCookRoute
   AuthShoppinglistShoppinglistIdFullscreenRoute: typeof AuthShoppinglistShoppinglistIdFullscreenRoute
   AuthShoppinglistShoppinglistIdIndexRoute: typeof AuthShoppinglistShoppinglistIdIndexRoute
 }
@@ -242,6 +262,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthRecipesRecipeIdRoute: AuthRecipesRecipeIdRoute,
   AuthRecipesNewRoute: AuthRecipesNewRoute,
   AuthRecipesIndexRoute: AuthRecipesIndexRoute,
+  AuthRecipesRecipeIdCookRoute: AuthRecipesRecipeIdCookRoute,
   AuthShoppinglistShoppinglistIdFullscreenRoute:
     AuthShoppinglistShoppinglistIdFullscreenRoute,
   AuthShoppinglistShoppinglistIdIndexRoute:

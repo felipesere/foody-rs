@@ -298,6 +298,9 @@ function RecipePage() {
         onAddToShoppinglist={(shoppinglistId) => {
           addRecipe.mutate({ recipeId: id, shoppinglistId });
         }}
+        onCook={() =>
+          navigate({ to: "/recipes/$recipeId/cook", params: { recipeId } })
+        }
         onChangeQuantity={(name, quantity) => {
           const ing = recipe.ingredients.find(
             (i) => i.ingredient.name === name,

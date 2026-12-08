@@ -1,0 +1,32 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useRecipe } from "../../api/v1/recipes.ts";
+import { CookMode } from "../../components/smart/cookMode.tsx";
+
+// `$recipeId_` keeps this a sibling of the recipe page rather than nesting it.
+export const Route = createFileRoute("/_auth/recipes/$recipeId_/cook")({
+  component: CookPage,
+});
+
+function CookPage() {
+  const params = Route.useParams();
+  const recipe = useRecipe(Number(params.recipeId));
+  const navigate = useNavigate();
+
+  if (recipe.isError) {
+    return <p className="content-grid">Failed to load the recipe.</p>;
+  }
+  if (!recipe.data) {
+    return <p className="content-grid">Loading...</p>;
+  }
+  return (
+    <CookMode
+      recipe={recipe.data}
+      onBack={() =>
+        navigate({
+          to: "/recipes/$recipeId",
+          params: { recipeId: params.recipeId },
+        })
+      }
+    />
+  );
+}

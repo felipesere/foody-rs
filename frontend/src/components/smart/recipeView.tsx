@@ -48,6 +48,8 @@ type RecipeViewProps = {
   onSetSteps: (steps: string[]) => void;
   onAddToShoppinglist?: (shoppinglistId: Shoppinglist["id"]) => void;
   onAddToMealPlan?: (mealplanId: Mealplan["id"]) => void;
+  /** Only offered for stored recipes; shown once the recipe has steps. */
+  onCook?: () => void;
 };
 
 export function RecipeView(props: RecipeViewProps) {
@@ -108,6 +110,9 @@ export function RecipeView(props: RecipeViewProps) {
       )}
       <Divider />
       <ButtonGroup>
+        {props.onCook && !editing && recipe.steps.length > 0 && (
+          <Button label={"Cook"} dark onClick={props.onCook} />
+        )}
         <Button
           label={editing ? "Save" : "Edit"}
           onClick={() => props.onSave(editing)}
