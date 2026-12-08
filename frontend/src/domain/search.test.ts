@@ -43,6 +43,7 @@ const recipes: Recipe[] = [
     title: null,
     page: null,
     duration: null,
+    steps: [],
   },
   {
     kind: "recipe",
@@ -84,6 +85,7 @@ const recipes: Recipe[] = [
     title: "simplissime",
     page: 1,
     duration: null,
+    steps: [],
   },
 ];
 

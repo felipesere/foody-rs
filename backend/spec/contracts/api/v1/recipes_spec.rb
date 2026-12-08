@@ -54,6 +54,7 @@ RSpec.describe "api/v1/recipes contract", type: :request do
 
     recipe = create(:recipe, :no_source,
       name: "Grandma's Stew",
+      steps: ["Brown the onions.", "Add the stock and simmer for an hour."],
       tags: ["dinner"],
       rating: 5,
       notes: "",

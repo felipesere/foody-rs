@@ -12,6 +12,10 @@
   "rating": 5,
   "notes": "",
   "duration": "90",
+  "steps": [
+    "Brown the onions.",
+    "Add the stock and simmer for an hour."
+  ],
   "ingredients": [
     {
       "kind": "recipe_ingredient",

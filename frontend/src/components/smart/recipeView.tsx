@@ -24,6 +24,7 @@ import { Labeled } from "../Labeled.tsx";
 import { EditableTag } from "../tags.tsx";
 import { AddToMealPlan } from "./addToMealplan.tsx";
 import { AddToShoppinglist } from "./addToShoppinglist.tsx";
+import { RecipeSteps } from "./recipeSteps.tsx";
 import { SelectIngredientWithQuantity } from "./selectIngredientWithQuantity.tsx";
 
 export const RecipeContext = createContext({
@@ -44,6 +45,7 @@ type RecipeViewProps = {
   onChangeQuantity: (name: IngredientInput["name"], quantity: string) => void;
   onSetNote: (notes: string) => void;
   onSetDuration: (duration: string) => void;
+  onSetSteps: (steps: string[]) => void;
   onAddToShoppinglist?: (shoppinglistId: Shoppinglist["id"]) => void;
   onAddToMealPlan?: (mealplanId: Mealplan["id"]) => void;
 };
@@ -94,6 +96,16 @@ export function RecipeView(props: RecipeViewProps) {
           </div>
         ) : null}
       </div>
+      {(editing || recipe.steps.length > 0) && (
+        <>
+          <Divider />
+          <RecipeSteps
+            editing={editing}
+            steps={recipe.steps}
+            onSetSteps={props.onSetSteps}
+          />
+        </>
+      )}
       <Divider />
       <ButtonGroup>
         <Button

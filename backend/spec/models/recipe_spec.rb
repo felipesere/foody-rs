@@ -53,6 +53,17 @@ RSpec.describe Recipe, type: :model do
     end
   end
 
+  describe "steps" do
+    it "defaults to no steps" do
+      expect(create(:recipe).steps).to eq([])
+    end
+
+    it "keeps steps in order, stripping whitespace and dropping empty ones" do
+      recipe = create(:recipe, steps: ["  Chop the onions. ", "", "   ", "Fry them.\nStir often."])
+      expect(recipe.reload.steps).to eq(["Chop the onions.", "Fry them.\nStir often."])
+    end
+  end
+
   describe "associations" do
     it "has many ingredients through recipe_ingredients" do
       recipe = create(:recipe)

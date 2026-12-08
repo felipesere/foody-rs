@@ -37,6 +37,7 @@ type Change =
   | { type: "tags"; value: string[] }
   | { type: "notes"; value: string }
   | { type: "duration"; value: string }
+  | { type: "steps"; value: string[] }
   | { type: "rating"; value: number }
   | { type: "source"; value: SourceDetails }
   | {
@@ -76,6 +77,9 @@ function applyChanges(
         break;
       case "duration":
         copy.duration = change.value;
+        break;
+      case "steps":
+        copy.steps = change.value;
         break;
       case "rating":
         copy.rating = change.value;
@@ -168,6 +172,10 @@ function RecipePage() {
           update.duration = change.value;
           hasFieldChange = true;
           break;
+        case "steps":
+          update.steps = change.value;
+          hasFieldChange = true;
+          break;
         case "rating":
           update.rating = change.value;
           hasFieldChange = true;
@@ -244,6 +252,9 @@ function RecipePage() {
         }
         onSetNote={(notes) =>
           setChanges((prev) => [...prev, { type: "notes", value: notes }])
+        }
+        onSetSteps={(steps) =>
+          setChanges((prev) => [...prev, { type: "steps", value: steps }])
         }
         onAddedIngredient={(ingredient, quantity) => {
           setChanges((prev) => [

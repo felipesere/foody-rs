@@ -95,6 +95,15 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(response.parsed_body).to include("source" => nil, "url" => nil, "title" => nil, "page" => nil)
     end
 
+    it "creates a recipe with steps" do
+      post "/api/v1/recipes",
+        params: {recipe: {name: "Stew", source: nil, steps: ["Brown the meat.", "Simmer for 2 hours."]}},
+        as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["steps"]).to eq(["Brown the meat.", "Simmer for 2 hours."])
+    end
+
     it "returns 422 with errors when invalid" do
       post "/api/v1/recipes",
         params: {recipe: {name: "", source: "book"}},
@@ -116,6 +125,32 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(response).to have_http_status(:success)
       body = response.parsed_body
       expect(body).to include("name" => "New", "notes" => "yum", "tags" => ["a", "b"])
+    end
+
+    it "replaces the steps as a whole, so they can be reordered and removed" do
+      recipe = create(:recipe, steps: ["One", "Two", "Three"])
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {steps: ["Three", "One"]}}, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body["steps"]).to eq(["Three", "One"])
+    end
+
+    it "clears all steps" do
+      recipe = create(:recipe, steps: ["One"])
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {steps: []}}, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(recipe.reload.steps).to eq([])
+    end
+
+    it "leaves the steps alone when updating other fields" do
+      recipe = create(:recipe, steps: ["One"])
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {name: "Renamed"}}, as: :json
+
+      expect(recipe.reload.steps).to eq(["One"])
     end
 
     it "removes the source" do

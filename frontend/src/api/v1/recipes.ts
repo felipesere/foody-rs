@@ -23,6 +23,7 @@ export const RecipesBaseSchema = v.strictObject({
   rating: v.nullable(v.number()),
   notes: v.nullable(v.string()),
   duration: v.nullable(v.string()),
+  steps: v.array(v.string()),
   ingredients: v.array(RecipeIngredientSchema),
 });
 
@@ -133,6 +134,7 @@ export function useCreateRecipe(navigate: (id: number) => void) {
         rating: vars.rating,
         notes: vars.notes,
         duration: vars.duration,
+        steps: vars.steps,
         ...sourcePayload(toSourceInput(vars)),
       };
       // Rails parses each quantity from a string (e.g. "500g"), so re-render
@@ -214,6 +216,7 @@ export type RecipeUpdate = {
   tags?: string[];
   rating?: number;
   duration?: string;
+  steps?: string[];
   source?: SourceInput;
 };
 

@@ -7,6 +7,10 @@ class Recipe < ApplicationRecord
   has_many :recipe_ingredients, dependent: :destroy
   has_many :ingredients, through: :recipe_ingredients
 
+  # Steps are kept as plain strings; surrounding whitespace and empty steps
+  # carry no meaning, so they never get stored.
+  normalizes :steps, with: ->(steps) { Array(steps).map { |step| step.to_s.strip }.reject(&:empty?) }
+
   validates :name, presence: true
   # nil means the recipe stands on its own; book/website is an optional credit.
   normalizes :source, with: ->(source) { source.presence }

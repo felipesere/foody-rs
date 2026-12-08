@@ -95,7 +95,8 @@ class Api::V1::ImportController < ApplicationController
         tags: attrs["tags"] || [],
         rating: attrs["rating"] || 0,
         notes: attrs["notes"] || "",
-        duration: attrs["duration"]
+        duration: attrs["duration"],
+        steps: attrs["steps"] || []
       )
       stamp(recipe, attrs["created_at"])
       recipe.save!

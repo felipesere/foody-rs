@@ -140,6 +140,17 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Shortbread").source).to be_nil
     end
 
+    it "imports a recipe's steps, defaulting to none for older dumps" do
+      payload["recipes"][0]["steps"] = ["Rub the butter into the flour.", "Bake."]
+      payload["recipes"] << {"name" => "Old Dump Recipe", "source" => "website", "website_url" => "https://example.com"}
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread").steps).to eq(["Rub the butter into the flour.", "Bake."])
+      expect(Recipe.find_by(name: "Old Dump Recipe").steps).to eq([])
+    end
+
     it "rejects malformed JSON with 400" do
       post "/api/v1/import", params: "not json", headers: {"Content-Type" => "application/json"}
       expect(response).to have_http_status(:bad_request)
