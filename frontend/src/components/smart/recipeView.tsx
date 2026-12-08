@@ -381,10 +381,26 @@ function ShowSource(props: {
     }
   }, [props.onBlur, sourceChoice, source]);
 
+  // "None" has no fields to fill in and blur, so it takes effect straight away.
+  const chooseNoSource = () => {
+    setSourceChoice(null);
+    props.onBlur({ source: null, title: null, page: null, url: null });
+  };
+
   if (editing) {
     return (
       <div>
         <div className={"flex flex-row gap-2ch"}>
+          <Labeled label={"None"} htmlFor={"no-source"}>
+            <input
+              type="radio"
+              id="no-source"
+              name="no-source"
+              value="none"
+              checked={sourceChoice === null}
+              onChange={chooseNoSource}
+            />
+          </Labeled>
           <Labeled label={"Book"} htmlFor={"book"}>
             <input
               type="radio"
@@ -459,6 +475,8 @@ function ShowSource(props: {
         </div>
       );
     }
+    case null:
+      return null;
   }
 }
 

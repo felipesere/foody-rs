@@ -17,9 +17,9 @@ function NewRecipePage() {
     kind: "recipe",
     ingredients: [],
     name: "",
-    source: "book",
-    title: "",
-    page: 0,
+    source: null,
+    title: null,
+    page: null,
     url: null,
     rating: 0,
     tags: [],
@@ -41,26 +41,7 @@ function NewRecipePage() {
         onCancel={() => navigate({ to: "/recipes" })}
         recipe={recipe}
         onSetName={(name) => setRecipe((prev) => ({ ...prev, name }))}
-        onSetSource={(source) => {
-          if (source.source === "book") {
-            setRecipe((prev) => ({
-              ...prev,
-              source: "book",
-              page: source.page,
-              title: source.title,
-              url: null,
-            }));
-          }
-          if (source.source === "website") {
-            setRecipe((prev) => ({
-              ...prev,
-              source: "website",
-              page: null,
-              title: null,
-              url: source.url,
-            }));
-          }
-        }}
+        onSetSource={(source) => setRecipe((prev) => ({ ...prev, ...source }))}
         onSetTags={(tags) => setRecipe((prev) => ({ ...prev, tags }))}
         onSetRating={(rating) => setRecipe((prev) => ({ ...prev, rating }))}
         onSetDuration={(duration) =>

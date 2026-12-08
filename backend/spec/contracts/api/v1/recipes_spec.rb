@@ -47,4 +47,22 @@ RSpec.describe "api/v1/recipes contract", type: :request do
     expect(response).to have_http_status(:ok)
     FixtureWriter.assert_or_write("recipes/show--website", response.body)
   end
+
+  it "matches recipes/show--no-source.json" do
+    aisle = create(:aisle, name: "Produce", order: 1)
+    onions = create(:ingredient, name: "Onions", aisle: aisle, tags: [])
+
+    recipe = create(:recipe, :no_source,
+      name: "Grandma's Stew",
+      tags: ["dinner"],
+      rating: 5,
+      notes: "",
+      duration: 90)
+    create(:recipe_ingredient, recipe: recipe, ingredient: onions, unit: "count", value: 2.0)
+
+    get "/api/v1/recipes/#{recipe.id}"
+
+    expect(response).to have_http_status(:ok)
+    FixtureWriter.assert_or_write("recipes/show--no-source", response.body)
+  end
 end

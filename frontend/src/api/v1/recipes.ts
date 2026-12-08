@@ -44,9 +44,18 @@ const WebsiteSourceSchema = v.strictObject({
   url: v.string(),
 });
 
+// A recipe stored in full needn't credit a book or website at all.
+const NoSourceSchema = v.strictObject({
+  source: v.null(),
+  title: v.null(),
+  page: v.null(),
+  url: v.null(),
+});
+
 export const SourceSchema = v.variant("source", [
   BookSourceSchema,
   WebsiteSourceSchema,
+  NoSourceSchema,
 ]);
 
 export type SourceDetails = v.InferOutput<typeof SourceSchema>;
@@ -61,7 +70,16 @@ const WebsiteSchema = v.object({
   ...RecipesBaseSchema.entries,
 });
 
-export const RecipeSchema = v.variant("source", [BookSchema, WebsiteSchema]);
+const NoSourceRecipeSchema = v.object({
+  ...NoSourceSchema.entries,
+  ...RecipesBaseSchema.entries,
+});
+
+export const RecipeSchema = v.variant("source", [
+  BookSchema,
+  WebsiteSchema,
+  NoSourceRecipeSchema,
+]);
 
 export type Recipe = v.InferOutput<typeof RecipeSchema>;
 
@@ -115,11 +133,7 @@ export function useCreateRecipe(navigate: (id: number) => void) {
         rating: vars.rating,
         notes: vars.notes,
         duration: vars.duration,
-        ...sourcePayload(
-          vars.source === "book"
-            ? { source: "book", title: vars.title, page: vars.page }
-            : { source: "website", url: vars.url },
-        ),
+        ...sourcePayload(toSourceInput(vars)),
       };
       // Rails parses each quantity from a string (e.g. "500g"), so re-render
       // the parsed Quantity back into that form.
@@ -150,24 +164,47 @@ export function useCreateRecipe(navigate: (id: number) => void) {
  */
 export type SourceInput =
   | { source: "book"; title: string; page: number }
-  | { source: "website"; url: string };
+  | { source: "website"; url: string }
+  | { source: null };
+
+/** Narrows the serialized source fields (with their nulls) to a SourceInput. */
+export function toSourceInput(details: SourceDetails): SourceInput {
+  switch (details.source) {
+    case "book":
+      return { source: "book", title: details.title, page: details.page };
+    case "website":
+      return { source: "website", url: details.url };
+    case null:
+      return { source: null };
+  }
+}
 
 // Rails' recipes#create/#update read `params.require(:recipe)` and name the
 // source columns book_title / book_page / website_url.
 function sourcePayload(source: SourceInput) {
-  return source.source === "book"
-    ? {
+  switch (source.source) {
+    case "book":
+      return {
         source: "book",
         book_title: source.title,
         book_page: source.page,
         website_url: null,
-      }
-    : {
+      };
+    case "website":
+      return {
         source: "website",
         website_url: source.url,
         book_title: null,
         book_page: null,
       };
+    case null:
+      return {
+        source: null,
+        website_url: null,
+        book_title: null,
+        book_page: null,
+      };
+  }
 }
 
 export type RecipeUpdate = {

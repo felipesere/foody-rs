@@ -86,6 +86,15 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(response.parsed_body).to include("url" => "https://example.com/r", "title" => nil, "page" => nil)
     end
 
+    it "creates a recipe with no source" do
+      post "/api/v1/recipes",
+        params: {recipe: {name: "Grandma's Stew", source: nil}},
+        as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("source" => nil, "url" => nil, "title" => nil, "page" => nil)
+    end
+
     it "returns 422 with errors when invalid" do
       post "/api/v1/recipes",
         params: {recipe: {name: "", source: "book"}},
@@ -107,6 +116,18 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(response).to have_http_status(:success)
       body = response.parsed_body
       expect(body).to include("name" => "New", "notes" => "yum", "tags" => ["a", "b"])
+    end
+
+    it "removes the source" do
+      recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
+
+      put "/api/v1/recipes/#{recipe.id}",
+        params: {recipe: {source: nil, book_title: nil, book_page: nil, website_url: nil}},
+        as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to include("source" => nil, "title" => nil, "page" => nil)
+      expect(recipe.reload.source).to be_nil
     end
   end
 

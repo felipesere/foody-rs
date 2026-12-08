@@ -8,7 +8,9 @@ class Recipe < ApplicationRecord
   has_many :ingredients, through: :recipe_ingredients
 
   validates :name, presence: true
-  validates :source, inclusion: {in: SOURCES}
+  # nil means the recipe stands on its own; book/website is an optional credit.
+  normalizes :source, with: ->(source) { source.presence }
+  validates :source, inclusion: {in: SOURCES}, allow_nil: true
   validates :book_title, :book_page, presence: true, if: -> { source == "book" }
   validates :website_url, presence: true, if: -> { source == "website" }
 

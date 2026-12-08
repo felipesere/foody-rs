@@ -396,6 +396,8 @@ function ShowSource(props: { details: Recipe }) {
           <p>{`p.${props.details.page}`}</p>
         </div>
       );
+    case null:
+      return null;
   }
 }
 

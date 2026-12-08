@@ -131,6 +131,15 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Shortbread").book_title).to eq("No book")
     end
 
+    it "imports a recipe without a source" do
+      payload["recipes"][0].merge!("source" => nil, "book_title" => nil, "book_page" => nil)
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread").source).to be_nil
+    end
+
     it "rejects malformed JSON with 400" do
       post "/api/v1/import", params: "not json", headers: {"Content-Type" => "application/json"}
       expect(response).to have_http_status(:bad_request)

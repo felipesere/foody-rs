@@ -14,6 +14,17 @@ RSpec.describe Recipe, type: :model do
       expect(recipe.errors[:source]).to be_present
     end
 
+    it "allows no source at all" do
+      recipe = build(:recipe, :no_source)
+      expect(recipe).to be_valid
+    end
+
+    it "treats a blank source as no source" do
+      recipe = build(:recipe, :no_source, source: "")
+      expect(recipe).to be_valid
+      expect(recipe.source).to be_nil
+    end
+
     context "when source is 'book'" do
       it "requires book_title and book_page" do
         recipe = build(:recipe, source: "book", book_title: nil, book_page: nil)
