@@ -76,14 +76,20 @@ jobs:
   frontend_lint:
     name: Frontend (Biome format + lint)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Biome
-        uses: biomejs/setup-biome@v2
+      - uses: actions/setup-node@v4
         with:
-          # Keep in sync with @biomejs/biome in frontend/package.json
-          version: 2.3.10
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Use the Biome pinned in package-lock.json, so CI can't drift from the
+      # version (and config schema) the project is formatted with.
+      - name: Install dependencies
+        run: npm ci
       # `biome ci` runs the formatter check, linter, and import sorting.
       - name: Format check + lint
-        run: biome ci .
-        working-directory: frontend
+        run: npx biome ci .
