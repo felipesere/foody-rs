@@ -20,6 +20,8 @@ function CookPage() {
   }
   return (
     <CookMode
+      // Progress is read on mount; start afresh if the steps are edited.
+      key={JSON.stringify(recipe.data.steps)}
       recipe={recipe.data}
       onBack={() =>
         navigate({

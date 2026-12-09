@@ -16,6 +16,9 @@ const recipe: Recipe = {
 
 beforeEach(() => localStorage.clear());
 
+const renderCook = (r: Recipe = recipe, onBack = () => {}) =>
+  render(<CookMode recipe={r} onBack={onBack} />);
+
 const stepButton = (name: RegExp) => screen.getByRole("button", { name });
 const currentStep = () =>
   screen
@@ -24,7 +27,7 @@ const currentStep = () =>
 
 test("highlights the first step that isn't done, moving on as steps are ticked", async () => {
   const user = userEvent.setup();
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
 
   expect(currentStep()?.textContent).toContain("Chop the onions.");
   expect(screen.getByText("0 of 3 steps done")).toBeDefined();
@@ -43,7 +46,7 @@ test("highlights the first step that isn't done, moving on as steps are ticked",
 
 test("says so when every step is done", async () => {
   const user = userEvent.setup();
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
 
   for (const step of [/Chop/, /Fry/, /Add the stock/]) {
     await user.click(stepButton(step));
@@ -55,7 +58,7 @@ test("says so when every step is done", async () => {
 
 test("ticks off ingredients", async () => {
   const user = userEvent.setup();
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
 
   const onions = screen.getByRole("button", { name: /Onions/ });
   await user.click(onions);
@@ -65,12 +68,12 @@ test("ticks off ingredients", async () => {
 
 test("remembers progress across a reload, until reset", async () => {
   const user = userEvent.setup();
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
   await user.click(stepButton(/Chop/));
   await user.click(screen.getByRole("button", { name: /Onions/ }));
   cleanup();
 
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
   expect(screen.getByText("1 of 3 steps done")).toBeDefined();
   expect(
     screen.getByRole("button", { name: /Onions/ }).getAttribute("aria-pressed"),
@@ -83,12 +86,12 @@ test("remembers progress across a reload, until reset", async () => {
 
 test("forgets ticked steps once the recipe's steps have changed", async () => {
   const user = userEvent.setup();
-  render(<CookMode recipe={recipe} onBack={() => {}} />);
+  renderCook();
   await user.click(stepButton(/Chop/));
   cleanup();
 
   const edited = { ...recipe, steps: ["Brown the meat.", ...recipe.steps] };
-  render(<CookMode recipe={edited} onBack={() => {}} />);
+  renderCook(edited);
 
   expect(screen.getByText("0 of 4 steps done")).toBeDefined();
   expect(currentStep()?.textContent).toContain("Brown the meat.");
@@ -97,14 +100,9 @@ test("forgets ticked steps once the recipe's steps have changed", async () => {
 test("goes back to the recipe", async () => {
   const user = userEvent.setup();
   let wentBack = false;
-  render(
-    <CookMode
-      recipe={recipe}
-      onBack={() => {
-        wentBack = true;
-      }}
-    />,
-  );
+  renderCook(recipe, () => {
+    wentBack = true;
+  });
 
   await user.click(screen.getByRole("button", { name: "Back to recipe" }));
 

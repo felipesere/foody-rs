@@ -15,31 +15,24 @@ const hasMarker = (line: string) => MARKER.test(line);
 export function splitSteps(text: string): string[] {
   const normalized = text.replace(/\r\n?/g, "\n");
   const lines = normalized.split("\n");
-  let chunks: string[][];
+  const listMode = lines.filter(hasMarker).length >= 2;
+  const paragraphMode = !listMode && /\n\s*\n/.test(normalized);
 
-  if (lines.filter(hasMarker).length >= 2) {
-    chunks = [];
-    for (const line of lines) {
-      if (line.trim() === "") {
-        continue;
-      }
-      if (hasMarker(line) || chunks.length === 0) {
-        chunks.push([line]);
-      } else {
-        chunks[chunks.length - 1].push(line);
-      }
-    }
-  } else if (/\n\s*\n/.test(normalized)) {
-    chunks = [[]];
-    for (const line of lines) {
-      if (line.trim() === "") {
+  // Each line either starts a new step or continues the previous one.
+  const chunks: string[][] = [];
+  for (const line of lines) {
+    if (line.trim() === "") {
+      if (paragraphMode) {
         chunks.push([]);
-      } else {
-        chunks[chunks.length - 1].push(line);
       }
+      continue;
     }
-  } else {
-    chunks = lines.map((line) => [line]);
+    const continues = listMode ? !hasMarker(line) : paragraphMode;
+    if (continues && chunks.length > 0) {
+      chunks[chunks.length - 1].push(line);
+    } else {
+      chunks.push([line]);
+    }
   }
 
   return chunks

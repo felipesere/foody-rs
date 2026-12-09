@@ -18,8 +18,10 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
   const [showIngredients, setShowIngredients] = useState(false);
 
   const steps = recipe.steps;
-  const current = steps.findIndex((_, i) => !progress.doneSteps.includes(i));
-  const doneCount = progress.doneSteps.filter((i) => i < steps.length).length;
+  const done = new Set(progress.doneSteps);
+  const got = new Set(progress.gotIngredients);
+  const current = steps.findIndex((_, i) => !done.has(i));
+  const doneCount = done.size;
 
   const currentRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -71,21 +73,21 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
             <h2 className="uppercase">Ingredients:</h2>
             <ul>
               {recipe.ingredients.map(({ ingredient, quantities }) => {
-                const got = progress.gotIngredients.includes(ingredient.id);
+                const isGot = got.has(ingredient.id);
                 return (
                   <li key={ingredient.id}>
                     <button
                       type="button"
-                      aria-pressed={got}
+                      aria-pressed={isGot}
                       className={classnames(
                         "borderless bg-transparent w-full text-left flex flex-row gap-1ch",
                         // The global button styles fix the text colour, so
                         // dim with opacity instead.
-                        { "opacity-50 line-through": got },
+                        { "opacity-50 line-through": isGot },
                       )}
                       onClick={() => progress.toggleIngredient(ingredient.id)}
                     >
-                      <span aria-hidden>{got ? "☑" : "☐"}</span>
+                      <span aria-hidden>{isGot ? "☑" : "☐"}</span>
                       <span className="flex-1">{ingredient.name}</span>
                       <span className="flex-none">
                         {humanize(quantities[0])}
@@ -105,7 +107,7 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
           ) : (
             <ol className="flex flex-col gap-1lh">
               {steps.map((step, index) => {
-                const done = progress.doneSteps.includes(index);
+                const isDone = done.has(index);
                 const isCurrent = index === current;
                 return (
                   // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id; position is their identity
@@ -113,20 +115,20 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
                     <button
                       ref={isCurrent ? currentRef : undefined}
                       type="button"
-                      aria-pressed={done}
+                      aria-pressed={isDone}
                       aria-current={isCurrent ? "step" : undefined}
                       className={classnames(
                         "w-full text-left flex flex-row gap-1ch px-1ch py-0.5lh text-xl",
                         {
                           "bg-amber-100 shadow font-bold": isCurrent,
                           "bg-white": !isCurrent,
-                          "opacity-50": done,
+                          "opacity-50": isDone,
                         },
                       )}
                       onClick={() => progress.toggleStep(index)}
                     >
                       <span aria-hidden className="flex-none">
-                        {done ? "☑" : "☐"}
+                        {isDone ? "☑" : "☐"}
                       </span>
                       <span className="flex-none">{index + 1}.</span>
                       <span className="whitespace-pre-line">{step}</span>

@@ -135,7 +135,7 @@ export function useCreateRecipe(navigate: (id: number) => void) {
         notes: vars.notes,
         duration: vars.duration,
         steps: vars.steps,
-        ...sourcePayload(toSourceInput(vars)),
+        ...sourcePayload(vars),
       };
       // Rails parses each quantity from a string (e.g. "500g"), so re-render
       // the parsed Quantity back into that form.
@@ -159,54 +159,16 @@ export function useCreateRecipe(navigate: (id: number) => void) {
   });
 }
 
-/**
- * The source-discriminated portion of a recipe as callers express it (`title` /
- * `page` / `url`). Rails names these columns differently, so all writes funnel
- * through `sourcePayload` for one consistent translation.
- */
-export type SourceInput =
-  | { source: "book"; title: string; page: number }
-  | { source: "website"; url: string }
-  | { source: null };
-
-/** Narrows the serialized source fields (with their nulls) to a SourceInput. */
-export function toSourceInput(details: SourceDetails): SourceInput {
-  switch (details.source) {
-    case "book":
-      return { source: "book", title: details.title, page: details.page };
-    case "website":
-      return { source: "website", url: details.url };
-    case null:
-      return { source: null };
-  }
-}
-
 // Rails' recipes#create/#update read `params.require(:recipe)` and name the
-// source columns book_title / book_page / website_url.
-function sourcePayload(source: SourceInput) {
-  switch (source.source) {
-    case "book":
-      return {
-        source: "book",
-        book_title: source.title,
-        book_page: source.page,
-        website_url: null,
-      };
-    case "website":
-      return {
-        source: "website",
-        website_url: source.url,
-        book_title: null,
-        book_page: null,
-      };
-    case null:
-      return {
-        source: null,
-        website_url: null,
-        book_title: null,
-        book_page: null,
-      };
-  }
+// source columns book_title / book_page / website_url. The schema already pins
+// the fields a source doesn't use to null, so they map across one-to-one.
+function sourcePayload(details: SourceDetails) {
+  return {
+    source: details.source,
+    book_title: details.title,
+    book_page: details.page,
+    website_url: details.url,
+  };
 }
 
 export type RecipeUpdate = {
@@ -217,7 +179,7 @@ export type RecipeUpdate = {
   rating?: number;
   duration?: string;
   steps?: string[];
-  source?: SourceInput;
+  source?: SourceDetails;
 };
 
 export function useUpdateRecipe() {

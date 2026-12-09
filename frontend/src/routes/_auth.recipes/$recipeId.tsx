@@ -7,7 +7,6 @@ import {
   type Recipe,
   type RecipeUpdate,
   type SourceDetails,
-  toSourceInput,
   type UnstoredRecipe,
   useAddRecipeIngredient,
   useRecipe,
@@ -181,7 +180,7 @@ function RecipePage() {
           hasFieldChange = true;
           break;
         case "source":
-          update.source = toSourceInput(change.value);
+          update.source = change.value;
           hasFieldChange = true;
           break;
         case "ingredients":

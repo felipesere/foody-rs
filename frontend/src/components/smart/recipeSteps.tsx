@@ -2,6 +2,7 @@ import { useState } from "react";
 import { splitSteps } from "../../domain/steps.ts";
 import { Button } from "../button.tsx";
 import { ButtonGroup } from "../buttonGroup.tsx";
+import { KebabMenu } from "../kebabMenu.tsx";
 import { Popup } from "../popup.tsx";
 
 /**
@@ -15,23 +16,6 @@ export function RecipeSteps(props: {
   onSetSteps: (steps: string[]) => void;
 }) {
   const { editing, steps, onSetSteps } = props;
-
-  if (!editing) {
-    return (
-      <section className={"flex flex-col gap-1ch"}>
-        <h2 className="uppercase">Method:</h2>
-        <ol className={"space-y-1lh"}>
-          {steps.map((step, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id; position is their identity
-            <li key={index} className={"flex flex-row gap-1ch"}>
-              <span className={"font-bold flex-none"}>{index + 1}.</span>
-              <p className={"whitespace-pre-line"}>{step}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-    );
-  }
 
   const replace = (index: number, text: string) =>
     onSetSteps(steps.map((step, i) => (i === index ? text : step)));
@@ -52,36 +36,44 @@ export function RecipeSteps(props: {
           // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id; position is their identity
           <li key={index} className={"flex flex-row gap-1ch items-start"}>
             <span className={"font-bold flex-none"}>{index + 1}.</span>
-            <textarea
-              // Uncontrolled draft, committed on blur. Keyed by its text so a
-              // move/delete elsewhere re-seeds it with the step now in this slot.
-              key={step}
-              aria-label={`Step ${index + 1}`}
-              className={"w-full"}
-              rows={Math.max(2, Math.ceil(step.length / 60))}
-              defaultValue={step}
-              placeholder={"Describe this step..."}
-              autoFocus={step === "" && index === steps.length - 1}
-              onBlur={(event) => {
-                if (event.target.value !== step) {
-                  replace(index, event.target.value);
-                }
-              }}
-            />
-            <StepMenu
-              isFirst={index === 0}
-              isLast={index === steps.length - 1}
-              onMoveUp={() => move(index, index - 1)}
-              onMoveDown={() => move(index, index + 1)}
-              onDelete={() => remove(index)}
-            />
+            {editing ? (
+              <>
+                <textarea
+                  // Uncontrolled draft, committed on blur. Keyed by its text so
+                  // a move/delete re-seeds it with the step now in this slot.
+                  key={step}
+                  aria-label={`Step ${index + 1}`}
+                  className={"w-full"}
+                  rows={Math.max(2, Math.ceil(step.length / 60))}
+                  defaultValue={step}
+                  placeholder={"Describe this step..."}
+                  autoFocus={step === "" && index === steps.length - 1}
+                  onBlur={(event) => {
+                    if (event.target.value !== step) {
+                      replace(index, event.target.value);
+                    }
+                  }}
+                />
+                <StepMenu
+                  isFirst={index === 0}
+                  isLast={index === steps.length - 1}
+                  onMoveUp={() => move(index, index - 1)}
+                  onMoveDown={() => move(index, index + 1)}
+                  onDelete={() => remove(index)}
+                />
+              </>
+            ) : (
+              <p className={"whitespace-pre-line"}>{step}</p>
+            )}
           </li>
         ))}
       </ol>
-      <PasteSteps
-        onAddStep={() => onSetSteps([...steps, ""])}
-        onPasted={(pasted) => onSetSteps([...steps, ...pasted])}
-      />
+      {editing && (
+        <PasteSteps
+          onAddStep={() => onSetSteps([...steps, ""])}
+          onPasted={(pasted) => onSetSteps([...steps, ...pasted])}
+        />
+      )}
     </section>
   );
 }
@@ -94,30 +86,21 @@ function StepMenu(props: {
   onDelete: () => void;
 }) {
   return (
-    <Popup>
-      <Popup.OpenButton
-        label={"≡"}
-        className={"bg-transparent borderless font-extrabold hover:bg-gray-300"}
-        shadow={false}
-      />
-      {/* No display classes on the pane itself: they would override the
-          browser's hiding of a closed popover. */}
-      <Popup.Pane>
-        <div className={"flex flex-col gap-0.5lh"}>
-          {!props.isFirst && (
-            <Popup.CloseButton label={"Move up"} onClick={props.onMoveUp} />
-          )}
-          {!props.isLast && (
-            <Popup.CloseButton label={"Move down"} onClick={props.onMoveDown} />
-          )}
-          <Popup.CloseButton
-            label={"Delete"}
-            className={"dark"}
-            onClick={props.onDelete}
-          />
-        </div>
-      </Popup.Pane>
-    </Popup>
+    <KebabMenu>
+      <div className={"flex flex-col gap-0.5lh"}>
+        {!props.isFirst && (
+          <Popup.CloseButton label={"Move up"} onClick={props.onMoveUp} />
+        )}
+        {!props.isLast && (
+          <Popup.CloseButton label={"Move down"} onClick={props.onMoveDown} />
+        )}
+        <Popup.CloseButton
+          label={"Delete"}
+          className={"dark"}
+          onClick={props.onDelete}
+        />
+      </div>
+    </KebabMenu>
   );
 }
 
@@ -146,6 +129,7 @@ function PasteSteps(props: {
   }
 
   const preview = splitSteps(text);
+  const count = preview.length === 1 ? "1 step" : `${preview.length} steps`;
   const close = () => {
     setText("");
     setPasting(false);
@@ -166,11 +150,7 @@ function PasteSteps(props: {
       />
       {preview.length > 0 && (
         <>
-          <p>
-            {preview.length === 1
-              ? "This will add 1 step:"
-              : `This will add ${preview.length} steps:`}
-          </p>
+          <p>{`This will add ${count}:`}</p>
           <ol className={"space-y-0.5lh text-gray-700"}>
             {preview.map((step, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: preview only, recomputed on every keystroke
@@ -184,9 +164,7 @@ function PasteSteps(props: {
       )}
       <ButtonGroup>
         <Button
-          label={
-            preview.length === 1 ? "Add 1 step" : `Add ${preview.length} steps`
-          }
+          label={`Add ${count}`}
           type={"button"}
           disabled={preview.length === 0}
           onClick={() => {
