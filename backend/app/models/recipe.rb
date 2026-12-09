@@ -6,6 +6,8 @@ class Recipe < ApplicationRecord
 
   has_many :recipe_ingredients, dependent: :destroy
   has_many :ingredients, through: :recipe_ingredients
+  has_many :mealplan_meals, dependent: :destroy
+  has_many :shoppinglist_quantities, dependent: :nullify
 
   validates :name, presence: true
   validates :source, inclusion: {in: SOURCES}

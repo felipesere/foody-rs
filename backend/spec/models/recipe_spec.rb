@@ -84,4 +84,22 @@ RSpec.describe Recipe, type: :model do
       expect(loaded.recipe_ingredients.first.ingredient.association(:aisle)).to be_loaded
     end
   end
+
+  describe "#destroy" do
+    it "removes mealplan meals that use the recipe" do
+      recipe = create(:recipe)
+      create(:mealplan_meal, recipe: recipe)
+
+      expect { recipe.destroy! }.to change(MealplanMeal, :count).by(-1)
+    end
+
+    it "keeps shopping list quantities but clears their recipe" do
+      recipe = create(:recipe)
+      quantity = create(:shoppinglist_quantity, recipe: recipe)
+
+      recipe.destroy!
+
+      expect(quantity.reload.recipe_id).to be_nil
+    end
+  end
 end
