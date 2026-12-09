@@ -25,10 +25,14 @@ export function loadCookProgress(
     if (!raw) {
       return EMPTY;
     }
-    const stored = JSON.parse(raw) as Stored;
+    // Hand-edited or truncated storage shouldn't break cook mode.
+    const stored: Partial<Stored> = JSON.parse(raw) ?? {};
+    const numbers = (value: unknown) =>
+      Array.isArray(value) ? value.filter(Number.isInteger) : [];
     return {
-      doneSteps: stored.steps === JSON.stringify(steps) ? stored.doneSteps : [],
-      gotIngredients: stored.gotIngredients,
+      doneSteps:
+        stored.steps === JSON.stringify(steps) ? numbers(stored.doneSteps) : [],
+      gotIngredients: numbers(stored.gotIngredients),
     };
   } catch {
     return EMPTY;

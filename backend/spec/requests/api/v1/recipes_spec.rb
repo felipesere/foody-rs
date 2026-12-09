@@ -153,6 +153,15 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(recipe.reload.steps).to eq(["One"])
     end
 
+    it "clears stale credit details when only the source is removed" do
+      recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {source: nil}}, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to include("source" => nil, "title" => nil, "page" => nil, "url" => nil)
+    end
+
     it "removes the source" do
       recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
 

@@ -19,6 +19,17 @@ RSpec.describe Recipe, type: :model do
       expect(recipe).to be_valid
     end
 
+    it "drops credit details that don't belong to the source" do
+      no_source = create(:recipe, source: nil, book_title: "Joy", book_page: 3, website_url: "https://x.example")
+      expect(no_source).to have_attributes(book_title: nil, book_page: nil, website_url: nil)
+
+      book = create(:recipe, source: "book", book_title: "Joy", book_page: 3, website_url: "https://x.example")
+      expect(book).to have_attributes(book_title: "Joy", book_page: 3, website_url: nil)
+
+      website = create(:recipe, :website, book_title: "Joy", book_page: 3)
+      expect(website).to have_attributes(book_title: nil, book_page: nil, website_url: "https://example.com/recipe")
+    end
+
     it "treats a blank source as no source" do
       recipe = build(:recipe, :no_source, source: "")
       expect(recipe).to be_valid
@@ -61,6 +72,14 @@ RSpec.describe Recipe, type: :model do
     it "keeps steps in order, stripping whitespace and dropping empty ones" do
       recipe = create(:recipe, steps: ["  Chop the onions. ", "", "   ", "Fry them.\nStir often."])
       expect(recipe.reload.steps).to eq(["Chop the onions.", "Fry them.\nStir often."])
+    end
+
+    it "rejects steps that aren't a list of text" do
+      [{"1" => "Mix"}, "Mix", [1, 2], [["Mix"]]].each do |steps|
+        recipe = build(:recipe, steps: steps)
+        expect(recipe).not_to be_valid, "expected #{steps.inspect} to be rejected"
+        expect(recipe.errors[:steps]).to include("must be a list of text")
+      end
     end
   end
 

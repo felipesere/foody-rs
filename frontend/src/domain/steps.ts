@@ -7,7 +7,8 @@ const hasMarker = (line: string) => MARKER.test(line);
 
 /**
  * Splits pasted instructions into separate steps:
- * - numbered or bulleted lists: one step per marker, continuation lines join it
+ * - numbered or bulleted lists: one step per marker, continuation lines join
+ *   it, and anything before the first marker (e.g. a heading) is dropped
  * - otherwise, paragraphs separated by blank lines
  * - otherwise, one step per line
  * List markers are stripped and wrapped lines within a step are joined.
@@ -25,6 +26,10 @@ export function splitSteps(text: string): string[] {
       if (paragraphMode) {
         chunks.push([]);
       }
+      continue;
+    }
+    // Text ahead of a list, like a "Method:" heading, isn't a step.
+    if (listMode && chunks.length === 0 && !hasMarker(line)) {
       continue;
     }
     const continues = listMode ? !hasMarker(line) : paragraphMode;

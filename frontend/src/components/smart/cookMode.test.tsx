@@ -108,3 +108,18 @@ test("goes back to the recipe", async () => {
 
   expect(wentBack).toBe(true);
 });
+
+test("tolerates malformed saved progress", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem(
+    cookProgressKey(recipe.id),
+    JSON.stringify({ steps: JSON.stringify(recipe.steps), doneSteps: "oops" }),
+  );
+  renderCook();
+  expect(screen.getByText("0 of 3 steps done")).toBeDefined();
+
+  await user.click(screen.getByRole("button", { name: /Onions/ }));
+  expect(
+    screen.getByRole("button", { name: /Onions/ }).getAttribute("aria-pressed"),
+  ).toBe("true");
+});

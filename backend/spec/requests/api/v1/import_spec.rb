@@ -151,6 +151,24 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Old Dump Recipe").steps).to eq([])
     end
 
+    it "drops a stale book title when the source is blank" do
+      payload["recipes"][0].merge!("source" => "", "book_title" => "Joy", "book_page" => 3)
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: nil, book_title: nil, book_page: nil)
+    end
+
+    it "rejects steps that aren't a list of text, naming the recipe" do
+      payload["recipes"][0]["steps"] = {"1" => "Mix"}
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"].first).to include("Steps must be a list of text", "recipe: Shortbread")
+    end
+
     it "rejects malformed JSON with 400" do
       post "/api/v1/import", params: "not json", headers: {"Content-Type" => "application/json"}
       expect(response).to have_http_status(:bad_request)

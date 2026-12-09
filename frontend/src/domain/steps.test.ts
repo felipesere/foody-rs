@@ -29,6 +29,13 @@ describe("splitSteps", () => {
     expect(splitSteps(text)).toEqual(["Boil water.", "Add pasta."]);
   });
 
+  test("drops a heading before a list", () => {
+    expect(splitSteps("Method:\n\n1. Chop onions\n2. Fry them")).toEqual([
+      "Chop onions",
+      "Fry them",
+    ]);
+  });
+
   test("bulleted list", () => {
     expect(splitSteps("- Mix.\n* Knead.\n• Rest.")).toEqual([
       "Mix.",
