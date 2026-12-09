@@ -2,16 +2,17 @@ class Recipe < ApplicationRecord
   include GroupScoped
   include UserAttributed
 
-  SOURCES = %w[book website].freeze
+  SOURCES = %w[book website manual].freeze
 
   has_many :recipe_ingredients, dependent: :destroy
   has_many :ingredients, through: :recipe_ingredients
 
   validates :name, presence: true
-  # nil means the recipe stands on its own; book/website is an optional credit.
-  normalizes :source, with: ->(source) { source.presence }
+  # "manual" is a recipe written into Foody itself, optionally crediting the
+  # person it came from (author).
+  normalizes :author, with: ->(author) { author.strip.presence }
   before_validation :clear_fields_the_source_does_not_use
-  validates :source, inclusion: {in: SOURCES}, allow_nil: true
+  validates :source, inclusion: {in: SOURCES}
   validates :book_title, :book_page, presence: true, if: -> { source == "book" }
   validates :website_url, presence: true, if: -> { source == "website" }
 
@@ -30,11 +31,12 @@ class Recipe < ApplicationRecord
 
   private
 
-  # Stale credit details (e.g. a book title after switching to no source)
-  # would otherwise be serialized alongside the new source.
+  # Stale credit details (e.g. a book title after switching to manual) would
+  # otherwise be serialized alongside the new source.
   def clear_fields_the_source_does_not_use
     self.book_title = self.book_page = nil unless source == "book"
     self.website_url = nil unless source == "website"
+    self.author = nil unless source == "manual"
   end
 
   def steps_text?

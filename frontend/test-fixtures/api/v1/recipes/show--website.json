@@ -6,6 +6,7 @@
   "url": "https://example.com/pasta",
   "title": null,
   "page": null,
+  "author": null,
   "tags": [
     "dinner",
     "quick"

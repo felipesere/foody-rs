@@ -401,6 +401,7 @@ function ShowSource(props: {
     url: recipe.source === "website" ? recipe.url : null,
     page: recipe.source === "book" ? recipe.page : null,
     title: recipe.source == "book" ? recipe.title : null,
+    author: recipe.source === "manual" ? recipe.author : null,
   });
 
   type Choice = SourceDetails["source"];
@@ -410,25 +411,38 @@ function ShowSource(props: {
   // a choice whose fields are already filled in or from finishing a field.
   // While a chosen book/website is incomplete, says what's missing instead,
   // so saving can't silently drop it.
-  const report = (choice: Choice, { title, page, url }: Fields) => {
+  const report = (choice: Choice, { title, page, url, author }: Fields) => {
     const complete = (details: SourceDetails) => {
       props.onIncomplete(null);
       props.onBlur(details);
     };
     if (choice === "book") {
       if (title && page) {
-        complete({ source: "book", title, page, url: null });
+        complete({ source: "book", title, page, url: null, author: null });
       } else {
         props.onIncomplete("A book source needs a title and a page.");
       }
     } else if (choice === "website") {
       if (url) {
-        complete({ source: "website", title: null, page: null, url });
+        complete({
+          source: "website",
+          title: null,
+          page: null,
+          url,
+          author: null,
+        });
       } else {
         props.onIncomplete("A website source needs a URL.");
       }
     } else {
-      complete({ source: null, title: null, page: null, url: null });
+      // Crediting a person is optional, so a manual source is always complete.
+      complete({
+        source: "manual",
+        title: null,
+        page: null,
+        url: null,
+        author: author?.trim() || null,
+      });
     }
   };
 
@@ -442,16 +456,6 @@ function ShowSource(props: {
     return (
       <div>
         <div className={"flex flex-row gap-2ch"}>
-          <Labeled label={"None"} htmlFor={"no-source"}>
-            <input
-              type="radio"
-              id="no-source"
-              name="source"
-              value="none"
-              checked={sourceChoice === null}
-              onChange={() => choose(null)}
-            />
-          </Labeled>
           <Labeled label={"Book"} htmlFor={"book"}>
             <input
               type="radio"
@@ -472,7 +476,26 @@ function ShowSource(props: {
               onChange={() => choose("website")}
             />
           </Labeled>
+          <Labeled label={"Manual"} htmlFor={"manual"}>
+            <input
+              type="radio"
+              id="manual"
+              name="source"
+              value="manual"
+              checked={sourceChoice === "manual"}
+              onChange={() => choose("manual")}
+            />
+          </Labeled>
         </div>
+        {sourceChoice === "manual" && (
+          <Input
+            type={"text"}
+            placeholder={"Whose recipe? (optional)"}
+            value={source.author || ""}
+            onChange={(author) => setSource((prev) => ({ ...prev, author }))}
+            onBlur={bubbleUpToParent}
+          />
+        )}
         {sourceChoice === "website" && (
           <Input
             type={"text"}
@@ -514,8 +537,8 @@ function ShowSource(props: {
         </div>
       );
     }
-    case null:
-      return null;
+    case "manual":
+      return source.author ? <p>{`From ${source.author}`}</p> : null;
   }
 }
 

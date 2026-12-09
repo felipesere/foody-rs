@@ -48,11 +48,12 @@ RSpec.describe "api/v1/recipes contract", type: :request do
     FixtureWriter.assert_or_write("recipes/show--website", response.body)
   end
 
-  it "matches recipes/show--no-source.json" do
+  it "matches recipes/show--manual.json" do
     aisle = create(:aisle, name: "Produce", order: 1)
     onions = create(:ingredient, name: "Onions", aisle: aisle, tags: [])
 
-    recipe = create(:recipe, :no_source,
+    recipe = create(:recipe, :manual,
+      author: "Grandma",
       name: "Grandma's Stew",
       steps: ["Brown the onions.", "Add the stock and simmer for an hour."],
       tags: ["dinner"],
@@ -64,6 +65,6 @@ RSpec.describe "api/v1/recipes contract", type: :request do
     get "/api/v1/recipes/#{recipe.id}"
 
     expect(response).to have_http_status(:ok)
-    FixtureWriter.assert_or_write("recipes/show--no-source", response.body)
+    FixtureWriter.assert_or_write("recipes/show--manual", response.body)
   end
 end

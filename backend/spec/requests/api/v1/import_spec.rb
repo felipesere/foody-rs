@@ -131,13 +131,13 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Shortbread").book_title).to eq("No book")
     end
 
-    it "imports a recipe without a source" do
-      payload["recipes"][0].merge!("source" => nil, "book_title" => nil, "book_page" => nil)
+    it "imports a manual recipe with its author" do
+      payload["recipes"][0].merge!("source" => "manual", "book_title" => nil, "book_page" => nil, "author" => "Grandma")
 
       post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
 
       expect(response).to have_http_status(:success)
-      expect(Recipe.find_by(name: "Shortbread").source).to be_nil
+      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: "manual", author: "Grandma")
     end
 
     it "imports a recipe's steps, defaulting to none for older dumps" do
@@ -151,13 +151,13 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Old Dump Recipe").steps).to eq([])
     end
 
-    it "drops a stale book title when the source is blank" do
+    it "treats a recipe without a source as manual, dropping a stale book title" do
       payload["recipes"][0].merge!("source" => "", "book_title" => "Joy", "book_page" => 3)
 
       post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
 
       expect(response).to have_http_status(:success)
-      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: nil, book_title: nil, book_page: nil)
+      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: "manual", book_title: nil, book_page: nil)
     end
 
     it "rejects steps that aren't a list of text, naming the recipe" do

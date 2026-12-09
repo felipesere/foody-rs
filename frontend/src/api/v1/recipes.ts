@@ -28,7 +28,7 @@ export const RecipesBaseSchema = v.strictObject({
 });
 
 // The source-discriminated fields, mirroring exactly what the backend
-// serializes (every recipe carries title/page/url, with nulls for the fields
+// serializes (every recipe carries title/page/url/author, with nulls for the fields
 // that don't apply to its source). RecipeSchema and SourceSchema are both built
 // from these so the two can never drift apart.
 const BookSourceSchema = v.strictObject({
@@ -36,6 +36,7 @@ const BookSourceSchema = v.strictObject({
   title: v.string(),
   page: v.number(),
   url: v.null(),
+  author: v.null(),
 });
 
 const WebsiteSourceSchema = v.strictObject({
@@ -43,20 +44,23 @@ const WebsiteSourceSchema = v.strictObject({
   title: v.null(),
   page: v.null(),
   url: v.string(),
+  author: v.null(),
 });
 
-// A recipe stored in full needn't credit a book or website at all.
-const NoSourceSchema = v.strictObject({
-  source: v.null(),
+// A recipe written into Foody itself, optionally crediting the person it came
+// from (e.g. a handed-down family recipe).
+const ManualSourceSchema = v.strictObject({
+  source: v.literal("manual"),
   title: v.null(),
   page: v.null(),
   url: v.null(),
+  author: v.nullable(v.string()),
 });
 
 export const SourceSchema = v.variant("source", [
   BookSourceSchema,
   WebsiteSourceSchema,
-  NoSourceSchema,
+  ManualSourceSchema,
 ]);
 
 export type SourceDetails = v.InferOutput<typeof SourceSchema>;
@@ -71,15 +75,15 @@ const WebsiteSchema = v.object({
   ...RecipesBaseSchema.entries,
 });
 
-const NoSourceRecipeSchema = v.object({
-  ...NoSourceSchema.entries,
+const ManualSchema = v.object({
+  ...ManualSourceSchema.entries,
   ...RecipesBaseSchema.entries,
 });
 
 export const RecipeSchema = v.variant("source", [
   BookSchema,
   WebsiteSchema,
-  NoSourceRecipeSchema,
+  ManualSchema,
 ]);
 
 export type Recipe = v.InferOutput<typeof RecipeSchema>;
@@ -160,7 +164,7 @@ export function useCreateRecipe(navigate: (id: number) => void) {
 }
 
 // Rails' recipes#create/#update read `params.require(:recipe)` and name the
-// source columns book_title / book_page / website_url. The schema already pins
+// source columns book_title / book_page / website_url / author. The schema already pins
 // the fields a source doesn't use to null, so they map across one-to-one.
 function sourcePayload(details: SourceDetails) {
   return {
@@ -168,6 +172,7 @@ function sourcePayload(details: SourceDetails) {
     book_title: details.title,
     book_page: details.page,
     website_url: details.url,
+    author: details.author,
   };
 }
 

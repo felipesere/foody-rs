@@ -86,18 +86,18 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(response.parsed_body).to include("url" => "https://example.com/r", "title" => nil, "page" => nil)
     end
 
-    it "creates a recipe with no source" do
+    it "creates a manual recipe crediting a person" do
       post "/api/v1/recipes",
-        params: {recipe: {name: "Grandma's Stew", source: nil}},
+        params: {recipe: {name: "Grandma's Stew", source: "manual", author: "Grandma"}},
         as: :json
 
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include("source" => nil, "url" => nil, "title" => nil, "page" => nil)
+      expect(response.parsed_body).to include("source" => "manual", "author" => "Grandma", "url" => nil, "title" => nil, "page" => nil)
     end
 
     it "creates a recipe with steps" do
       post "/api/v1/recipes",
-        params: {recipe: {name: "Stew", source: nil, steps: ["Brown the meat.", "Simmer for 2 hours."]}},
+        params: {recipe: {name: "Stew", source: "manual", steps: ["Brown the meat.", "Simmer for 2 hours."]}},
         as: :json
 
       expect(response).to have_http_status(:created)
@@ -153,25 +153,33 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(recipe.reload.steps).to eq(["One"])
     end
 
-    it "clears stale credit details when only the source is removed" do
+    it "clears stale credit details when only the source changes to manual" do
+      recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {source: "manual"}}, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to include("source" => "manual", "title" => nil, "page" => nil, "url" => nil, "author" => nil)
+    end
+
+    it "clears the author when switching away from manual" do
+      recipe = create(:recipe, :manual, author: "Grandma")
+
+      put "/api/v1/recipes/#{recipe.id}",
+        params: {recipe: {source: "website", website_url: "https://example.com/r"}},
+        as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to include("source" => "website", "author" => nil)
+    end
+
+    it "rejects removing the source" do
       recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
 
       put "/api/v1/recipes/#{recipe.id}", params: {recipe: {source: nil}}, as: :json
 
-      expect(response).to have_http_status(:success)
-      expect(response.parsed_body).to include("source" => nil, "title" => nil, "page" => nil, "url" => nil)
-    end
-
-    it "removes the source" do
-      recipe = create(:recipe, source: "book", book_title: "Joy of Cooking", book_page: 12)
-
-      put "/api/v1/recipes/#{recipe.id}",
-        params: {recipe: {source: nil, book_title: nil, book_page: nil, website_url: nil}},
-        as: :json
-
-      expect(response).to have_http_status(:success)
-      expect(response.parsed_body).to include("source" => nil, "title" => nil, "page" => nil)
-      expect(recipe.reload.source).to be_nil
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(recipe.reload.source).to eq("book")
     end
   end
 

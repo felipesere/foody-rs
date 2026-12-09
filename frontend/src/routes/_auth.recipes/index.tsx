@@ -396,8 +396,10 @@ function ShowSource(props: { details: Recipe }) {
           <p>{`p.${props.details.page}`}</p>
         </div>
       );
-    case null:
-      return null;
+    case "manual":
+      return props.details.author ? (
+        <p>{`From ${props.details.author}`}</p>
+      ) : null;
   }
 }
 

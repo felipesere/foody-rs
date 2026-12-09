@@ -12,6 +12,7 @@ class RecipeSerializer
       url: @recipe.website_url,
       title: @recipe.book_title,
       page: @recipe.book_page,
+      author: @recipe.author,
       tags: @recipe.tags,
       rating: @recipe.rating,
       notes: @recipe.notes,

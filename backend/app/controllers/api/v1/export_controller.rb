@@ -78,6 +78,7 @@ class Api::V1::ExportController < ApplicationController
       book_title: recipe.book_title,
       book_page: recipe.book_page,
       website_url: recipe.website_url,
+      author: recipe.author,
       tags: recipe.tags || [],
       rating: recipe.rating,
       notes: recipe.notes,

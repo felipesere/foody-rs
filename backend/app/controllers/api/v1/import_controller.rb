@@ -88,10 +88,12 @@ class Api::V1::ImportController < ApplicationController
       book_title = attrs["book_title"]
       book_title = "No book" if attrs["source"] == "book" && book_title == ""
       recipe.assign_attributes(
-        source: attrs["source"],
+        # Dumps from before the "manual" source could leave it out.
+        source: attrs["source"].presence || "manual",
         book_title: book_title,
         book_page: attrs["book_page"],
         website_url: attrs["website_url"],
+        author: attrs["author"],
         tags: attrs["tags"] || [],
         rating: attrs["rating"] || 0,
         notes: attrs["notes"] || "",

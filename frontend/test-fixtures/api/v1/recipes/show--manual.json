@@ -2,10 +2,11 @@
   "kind": "recipe",
   "id": 1,
   "name": "Grandma's Stew",
-  "source": null,
+  "source": "manual",
   "url": null,
   "title": null,
   "page": null,
+  "author": "Grandma",
   "tags": [
     "dinner"
   ],

@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as v from "valibot";
 import { beforeEach, expect, test } from "vitest";
-import fixture from "../../../test-fixtures/api/v1/recipes/show--no-source.json";
+import fixture from "../../../test-fixtures/api/v1/recipes/show--manual.json";
 import { type Recipe, RecipeSchema } from "../../api/v1/recipes.ts";
 import { cookProgressKey } from "../../hooks/useCookProgress.ts";
 import { CookMode } from "./cookMode.tsx";

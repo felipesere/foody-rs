@@ -14,26 +14,31 @@ RSpec.describe Recipe, type: :model do
       expect(recipe.errors[:source]).to be_present
     end
 
-    it "allows no source at all" do
-      recipe = build(:recipe, :no_source)
-      expect(recipe).to be_valid
+    it "allows a manual source, with or without an author" do
+      expect(build(:recipe, :manual)).to be_valid
+      expect(build(:recipe, :manual, author: "Grandma")).to be_valid
     end
 
     it "drops credit details that don't belong to the source" do
-      no_source = create(:recipe, source: nil, book_title: "Joy", book_page: 3, website_url: "https://x.example")
-      expect(no_source).to have_attributes(book_title: nil, book_page: nil, website_url: nil)
+      manual = create(:recipe, source: "manual", book_title: "Joy", book_page: 3, website_url: "https://x.example", author: "Grandma")
+      expect(manual).to have_attributes(book_title: nil, book_page: nil, website_url: nil, author: "Grandma")
 
-      book = create(:recipe, source: "book", book_title: "Joy", book_page: 3, website_url: "https://x.example")
-      expect(book).to have_attributes(book_title: "Joy", book_page: 3, website_url: nil)
+      book = create(:recipe, source: "book", book_title: "Joy", book_page: 3, website_url: "https://x.example", author: "Grandma")
+      expect(book).to have_attributes(book_title: "Joy", book_page: 3, website_url: nil, author: nil)
 
       website = create(:recipe, :website, book_title: "Joy", book_page: 3)
       expect(website).to have_attributes(book_title: nil, book_page: nil, website_url: "https://example.com/recipe")
     end
 
-    it "treats a blank source as no source" do
-      recipe = build(:recipe, :no_source, source: "")
-      expect(recipe).to be_valid
-      expect(recipe.source).to be_nil
+    it "requires a source" do
+      [nil, ""].each do |source|
+        expect(build(:recipe, :manual, source: source)).not_to be_valid
+      end
+    end
+
+    it "treats a blank author as none" do
+      expect(create(:recipe, :manual, author: "  ").author).to be_nil
+      expect(create(:recipe, :manual, author: " Grandma ").author).to eq("Grandma")
     end
 
     context "when source is 'book'" do

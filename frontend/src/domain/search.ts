@@ -97,7 +97,7 @@ export function filterRecipes(
         case "book":
           return books.some((b) => recipe.title === b);
         case "website":
-        case null:
+        case "manual":
           return false;
       }
     }
