@@ -11,6 +11,8 @@ import { FindIngredient } from "./findIngredient.tsx";
 export type SelectIngredientWithQuantityProps = {
   onIngredient: (i: Ingredient, q: Quantity, raw: string) => void;
   className?: string;
+  // Styles both text fields, so a page can match its other inputs.
+  inputClassName?: string;
 };
 
 export function SelectIngredientWithQuantity(
@@ -37,9 +39,18 @@ export function SelectIngredientWithQuantity(
   const ingredientRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <div className={classnames(props.className, "flex flex-wrap gap-1ch")}>
+    <div
+      className={classnames(
+        props.className,
+        "flex flex-row items-center gap-2ch",
+      )}
+    >
       <FindIngredient
         placeholder={"ingredient..."}
+        className={classnames(
+          props.inputClassName ?? "border-muted border-solid border-2",
+          "flex-1 min-w-0",
+        )}
         onIngredient={(v) => {
           setSelectedIngredient(v);
           setNewIngredientName(undefined);
@@ -55,6 +66,7 @@ export function SelectIngredientWithQuantity(
         name={"new_quantity"}
         data-testid="new-quantity"
         placeholder={"e.g. 200g"}
+        className={classnames(props.inputClassName, "w-12ch flex-none")}
         value={quantity?.raw || ""}
         onChange={(e) => {
           const raw = e.target.value;
@@ -66,7 +78,7 @@ export function SelectIngredientWithQuantity(
         }}
       />
       <button
-        className={"px-1ch"}
+        className={"px-1ch flex-none"}
         type={"button"}
         disabled={!((selectedIngredient || newIngredientName) && quantity)}
         onClick={() => {

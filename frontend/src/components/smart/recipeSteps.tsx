@@ -31,43 +31,45 @@ export function RecipeSteps(props: {
   return (
     <section className={"flex flex-col gap-1ch"}>
       <h2 className="uppercase">Method:</h2>
-      <ol className={"space-y-1lh"}>
-        {steps.map((step, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id; position is their identity
-          <li key={index} className={"flex flex-row gap-1ch items-start"}>
-            <span className={"font-bold flex-none"}>{index + 1}.</span>
-            {editing ? (
-              <>
-                <textarea
-                  // Uncontrolled draft, committed on blur. Keyed by its text so
-                  // a move/delete re-seeds it with the step now in this slot.
-                  key={step}
-                  aria-label={`Step ${index + 1}`}
-                  className={"w-full"}
-                  rows={Math.max(2, Math.ceil(step.length / 60))}
-                  defaultValue={step}
-                  placeholder={"Describe this step..."}
-                  autoFocus={step === "" && index === steps.length - 1}
-                  onBlur={(event) => {
-                    if (event.target.value !== step) {
-                      replace(index, event.target.value);
-                    }
-                  }}
-                />
-                <StepMenu
-                  isFirst={index === 0}
-                  isLast={index === steps.length - 1}
-                  onMoveUp={() => move(index, index - 1)}
-                  onMoveDown={() => move(index, index + 1)}
-                  onDelete={() => remove(index)}
-                />
-              </>
-            ) : (
-              <p className={"whitespace-pre-line"}>{step}</p>
-            )}
-          </li>
-        ))}
-      </ol>
+      {steps.length > 0 && (
+        <ol className={"space-y-1lh"}>
+          {steps.map((step, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id; position is their identity
+            <li key={index} className={"flex flex-row gap-1ch items-start"}>
+              <span className={"font-bold flex-none"}>{index + 1}.</span>
+              {editing ? (
+                <>
+                  <textarea
+                    // Uncontrolled draft, committed on blur. Keyed by its text so
+                    // a move/delete re-seeds it with the step now in this slot.
+                    key={step}
+                    aria-label={`Step ${index + 1}`}
+                    className={"w-full"}
+                    rows={Math.max(2, Math.ceil(step.length / 60))}
+                    defaultValue={step}
+                    placeholder={"Describe this step..."}
+                    autoFocus={step === "" && index === steps.length - 1}
+                    onBlur={(event) => {
+                      if (event.target.value !== step) {
+                        replace(index, event.target.value);
+                      }
+                    }}
+                  />
+                  <StepMenu
+                    isFirst={index === 0}
+                    isLast={index === steps.length - 1}
+                    onMoveUp={() => move(index, index - 1)}
+                    onMoveDown={() => move(index, index + 1)}
+                    onDelete={() => remove(index)}
+                  />
+                </>
+              ) : (
+                <p className={"whitespace-pre-line"}>{step}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
       {editing && (
         <PasteSteps
           onAddStep={() => onSetSteps([...steps, ""])}

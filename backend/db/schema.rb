@@ -43,6 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
 
   create_table "mealplan_meals", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "created_by_id", null: false
     t.integer "group_id", null: false
     t.boolean "is_cooked", default: false, null: false
     t.integer "mealplan_id", null: false
@@ -50,7 +51,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.string "section"
     t.string "untracked_meal_name"
     t.datetime "updated_at", null: false
-    t.integer "created_by_id", null: false
     t.integer "updated_by_id", null: false
     t.index ["created_by_id"], name: "index_mealplan_meals_on_created_by_id"
     t.index ["group_id"], name: "index_mealplan_meals_on_group_id"
@@ -61,10 +61,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
 
   create_table "mealplans", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "created_by_id", null: false
     t.integer "group_id", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
-    t.integer "created_by_id", null: false
     t.integer "updated_by_id", null: false
     t.index ["created_by_id"], name: "index_mealplans_on_created_by_id"
     t.index ["group_id"], name: "index_mealplans_on_group_id"
@@ -90,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.integer "book_page"
     t.string "book_title"
     t.datetime "created_at", null: false
+    t.integer "created_by_id", null: false
     t.string "duration"
     t.integer "group_id", null: false
     t.string "name", null: false
@@ -98,9 +99,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.string "source", null: false
     t.json "tags", default: []
     t.datetime "updated_at", null: false
-    t.string "website_url"
-    t.integer "created_by_id", null: false
     t.integer "updated_by_id", null: false
+    t.string "website_url"
     t.json "steps", default: [], null: false
     t.string "author"
     t.index ["created_by_id"], name: "index_recipes_on_created_by_id"
@@ -117,13 +117,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
 
   create_table "shoppinglist_items", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "created_by_id", null: false
     t.integer "group_id", null: false
     t.boolean "in_basket", default: false, null: false
     t.integer "ingredient_id", null: false
     t.text "note"
     t.integer "shoppinglist_id", null: false
     t.datetime "updated_at", null: false
-    t.integer "created_by_id", null: false
     t.integer "updated_by_id", null: false
     t.index ["created_by_id"], name: "index_shoppinglist_items_on_created_by_id"
     t.index ["group_id"], name: "index_shoppinglist_items_on_group_id"
@@ -149,10 +149,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
 
   create_table "shoppinglists", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "created_by_id", null: false
     t.integer "group_id", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
-    t.integer "created_by_id", null: false
     t.integer "updated_by_id", null: false
     t.index ["created_by_id"], name: "index_shoppinglists_on_created_by_id"
     t.index ["group_id"], name: "index_shoppinglists_on_group_id"

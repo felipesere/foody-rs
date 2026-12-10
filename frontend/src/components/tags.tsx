@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-table";
 import { useMemo, useRef } from "react";
 import { Button } from "./button.tsx";
+import { editableFieldClass } from "./editableField.ts";
 
 export function Tags(props: { tags: string[] }) {
   return (
@@ -54,6 +55,7 @@ function EditTags(props: Props & EditableProps) {
     const color = existingTag ? `text-ink` : `text-faint`;
     return (
       <p
+        key={t}
         onClick={() => props.onSetTags(toggle(props.tags, t, existingTag))}
         className={`bg-paper cursor-pointer ${color}`}
       >
@@ -62,18 +64,20 @@ function EditTags(props: Props & EditableProps) {
     );
   });
   return (
-    <div className={"flex flex-row gap-x-2ch py-1lhch flex-wrap"}>
-      {batchTags}
-      <div>
+    <div className={"flex flex-col gap-1ch"}>
+      {batchTags.length > 0 && (
+        <div className={"flex flex-row flex-wrap gap-x-2ch"}>{batchTags}</div>
+      )}
+      <div className={"flex flex-row items-center gap-2ch"}>
         <input
           type={"text"}
           placeholder={"New tag"}
-          className={"border-2 px-2ch"}
+          className={`${editableFieldClass} flex-1 min-w-0`}
           ref={ref}
         />
         <Button
           label={"Add"}
-          className={"ml-2ch"}
+          className={"flex-none"}
           onClick={() => {
             if (ref.current) {
               const tag = ref.current.value;

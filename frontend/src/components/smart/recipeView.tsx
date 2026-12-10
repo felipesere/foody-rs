@@ -21,6 +21,7 @@ import { DeleteIcon } from "../deleteButton.tsx";
 import { Divider } from "../divider.tsx";
 import { DottedLine } from "../dottedLine.tsx";
 import { Dropdown } from "../dropdown.tsx";
+import { editableFieldClass } from "../editableField.ts";
 import { Labeled } from "../Labeled.tsx";
 import { QueryBoundary } from "../queryBoundary.tsx";
 import { EditableTag } from "../tags.tsx";
@@ -64,8 +65,8 @@ export function RecipeView(props: RecipeViewProps) {
   const [sourceProblem, setSourceProblem] = useState<string | null>(null);
 
   return (
-    <div className="content-grid space-y-2lh pb-10lh">
-      <div className={"grid gap-x-2ch gap-y-1lh grid-cols-1 sm:grid-cols-2"}>
+    <div className="content-grid space-y-1ch pb-10lh">
+      <div className={"grid gap-x-2ch gap-y-1lh grid-cols-1 md:grid-cols-2"}>
         {/* left or top */}
         <div className={"flex flex-col gap-1ch"}>
           <Name value={recipe.name} onBlur={props.onSetName} />
@@ -99,9 +100,9 @@ export function RecipeView(props: RecipeViewProps) {
             onChangeQuantity={props.onChangeQuantity}
           />
         </div>
-        {recipe.notes ? (
+        {editing || recipe.notes ? (
           <div className={"divider"}>
-            <Notes value={recipe.notes} onBlur={props.onSetNote} />
+            <Notes value={recipe.notes ?? ""} onBlur={props.onSetNote} />
           </div>
         ) : null}
       </div>
@@ -171,6 +172,7 @@ function Name(props: { value: string; onBlur: (name: string) => void }) {
             props.onBlur(name);
           }
         }}
+        className={"w-full"}
         type={"text"}
         onChange={setName}
         value={name}
@@ -184,22 +186,27 @@ function Name(props: { value: string; onBlur: (name: string) => void }) {
 }
 
 function Notes(props: { value: string; onBlur: (v: string) => void }) {
+  const { editing } = useContext(RecipeContext);
   const [notes, setNotes] = useState(props.value);
   return (
-    <>
-      <h2>Notes:</h2>
-      <textarea
-        className={"w-full h-full"}
-        placeholder={"Any notes?"}
-        value={notes}
-        onChange={(event) => setNotes(event.target.value)}
-        onBlur={() => {
-          if (props.value !== notes) {
-            props.onBlur(notes);
-          }
-        }}
-      />
-    </>
+    <div className={"flex flex-col gap-1ch h-full"}>
+      <h2 className={"uppercase"}>Notes:</h2>
+      {editing ? (
+        <textarea
+          className={classNames(editableFieldClass, "w-full flex-1 min-h-6lh")}
+          placeholder={"Any notes?"}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          onBlur={() => {
+            if (props.value !== notes) {
+              props.onBlur(notes);
+            }
+          }}
+        />
+      ) : (
+        <p className={"whitespace-pre-wrap"}>{props.value}</p>
+      )}
+    </div>
   );
 }
 
@@ -215,29 +222,32 @@ function Ingredients(props: {
   return (
     <div className={"flex flex-col gap-1ch"}>
       <p className="uppercase">Ingredients:</p>
-      <ul className={"space-y-1lh"}>
-        {Object.entries(sections).map(([name, ingredients]) => {
-          return (
-            <ul key={name}>
-              {ingredients.items.map((ingredient) => {
-                const quantity = humanize(ingredient.quantities[0]);
-                const name = ingredient.ingredient.name;
-                return (
-                  <IngredientView
-                    key={name}
-                    ingredient={name}
-                    quantity={quantity}
-                    onRemove={() => props.onRemove(name)}
-                    onChangeQuantity={(q) => props.onChangeQuantity(name, q)}
-                  />
-                );
-              })}
-            </ul>
-          );
-        })}
-      </ul>
+      {props.ingredients.length > 0 && (
+        <ul className={"space-y-1lh"}>
+          {Object.entries(sections).map(([name, ingredients]) => {
+            return (
+              <ul key={name}>
+                {ingredients.items.map((ingredient) => {
+                  const quantity = humanize(ingredient.quantities[0]);
+                  const name = ingredient.ingredient.name;
+                  return (
+                    <IngredientView
+                      key={name}
+                      ingredient={name}
+                      quantity={quantity}
+                      onRemove={() => props.onRemove(name)}
+                      onChangeQuantity={(q) => props.onChangeQuantity(name, q)}
+                    />
+                  );
+                })}
+              </ul>
+            );
+          })}
+        </ul>
+      )}
       {editing && (
         <SelectIngredientWithQuantity
+          inputClassName={editableFieldClass}
           onIngredient={(ingredient, quantity) => {
             props.onIngredient(ingredient, humanize(quantity));
           }}
@@ -255,16 +265,17 @@ function Duration(props: {
   const [duration, setDuration] = useState(props.duration);
   if (editing) {
     return (
-      <>
-        <p>Duration: </p>
+      <div className={"flex flex-row items-center gap-2ch"}>
+        <p className={"flex-none"}>Duration:</p>
         <Input
-          className={"inline"}
+          className={"flex-1 min-w-0"}
           onChange={setDuration}
           type={"text"}
-          value={duration || "..."}
+          placeholder={"..."}
+          value={duration || ""}
           onBlur={() => (duration ? props.onSetDuration(duration) : {})}
         />
-      </>
+      </div>
     );
   }
   if (props.duration) {
@@ -320,7 +331,7 @@ type IngredientViewProps = {
 function IngredientView(props: IngredientViewProps) {
   const { editing } = useContext(RecipeContext);
   return (
-    <li className="flex flex-row justify-between">
+    <li className="flex flex-row items-center justify-between">
       {editing && <DeleteIcon className={"mr-2ch"} onClick={props.onRemove} />}
       <p className="font-light text-muted whitespace-nowrap overflow-hidden overflow-ellipsis">
         {props.ingredient}
@@ -328,6 +339,7 @@ function IngredientView(props: IngredientViewProps) {
       <DottedLine />
       {editing ? (
         <Input
+          className={"w-12ch flex-none"}
           type={"text"}
           value={props.quantity}
           onChange={() => {}}
@@ -366,25 +378,25 @@ function BookFields(props: BookSourceProps) {
   const uniqueNames = [...new Set(names)];
 
   return (
-    <>
+    <div className={"flex flex-row items-center gap-2ch"}>
       <Dropdown
         items={uniqueNames.map((name) => ({ name }))}
         onSelectedItem={({ name }) => props.onTitleChange(name)}
         onNewItem={(name) => props.onTitleChange(name)}
         placeholder={props.source.title || "Book title..."}
         onBlur={props.onBlur}
+        dropdownClassnames={classNames(editableFieldClass, "flex-1 min-w-0")}
       />
-      <span>
-        p.
-        <Input
-          type={"number"}
-          placeholder={"...page..."}
-          value={props.source.page || 0}
-          onChange={(value) => props.onPageChange(Number.parseInt(value))}
-          onBlur={props.onBlur}
-        />
-      </span>
-    </>
+      <p className={"flex-none"}>p.</p>
+      <Input
+        className={"w-8ch flex-none"}
+        type={"number"}
+        placeholder={"...page..."}
+        value={props.source.page || 0}
+        onChange={(value) => props.onPageChange(Number.parseInt(value))}
+        onBlur={props.onBlur}
+      />
+    </div>
   );
 }
 
@@ -455,7 +467,7 @@ function ShowSource(props: {
 
   if (editing) {
     return (
-      <div>
+      <div className={"flex flex-col gap-1ch"}>
         <div className={"flex flex-row gap-2ch"}>
           <Labeled label={"Book"} htmlFor={"book"}>
             <input
@@ -490,6 +502,7 @@ function ShowSource(props: {
         </div>
         {sourceChoice === "manual" && (
           <Input
+            className={"w-full"}
             type={"text"}
             placeholder={"Whose recipe? (optional)"}
             value={source.author || ""}
@@ -499,6 +512,7 @@ function ShowSource(props: {
         )}
         {sourceChoice === "website" && (
           <Input
+            className={"w-full"}
             type={"text"}
             placeholder={"The URL"}
             value={source.url || ""}
@@ -507,16 +521,12 @@ function ShowSource(props: {
           />
         )}
         {sourceChoice === "book" && (
-          <div className={"flex gap-2ch flex-row"}>
-            <BookSource
-              source={source}
-              onTitleChange={(title) =>
-                setSource((prev) => ({ ...prev, title }))
-              }
-              onPageChange={(page) => setSource((prev) => ({ ...prev, page }))}
-              onBlur={bubbleUpToParent}
-            />
-          </div>
+          <BookSource
+            source={source}
+            onTitleChange={(title) => setSource((prev) => ({ ...prev, title }))}
+            onPageChange={(page) => setSource((prev) => ({ ...prev, page }))}
+            onBlur={bubbleUpToParent}
+          />
         )}
       </div>
     );
@@ -578,10 +588,7 @@ function Input(props: InputProps) {
       placeholder={props.placeholder}
       type={props.type}
       value={value}
-      className={classNames(
-        props.className,
-        "border-none bg-transparent outline-2 -outline-offset-2 outline-dashed outline-accent focus:outline",
-      )}
+      className={classNames(props.className, editableFieldClass)}
     />
   );
 }

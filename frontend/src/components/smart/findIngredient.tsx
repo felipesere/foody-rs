@@ -8,6 +8,7 @@ type FindIngredientProps = {
   onIngredient: DropdownProps<Ingredient>["onSelectedItem"];
   onNewIngredient?: DropdownProps<Ingredient>["onNewItem"];
   ref?: DropdownProps<Ingredient>["ref"];
+  className?: string;
 };
 
 export function FindIngredient(props: FindIngredientProps) {
@@ -30,7 +31,9 @@ function IngredientDropdown(props: FindIngredientProps) {
     <Dropdown
       placeholder={props.placeholder}
       items={ingredients.data.ingredients}
-      dropdownClassnames={"border-muted border-solid border-2"}
+      dropdownClassnames={
+        props.className ?? "border-muted border-solid border-2"
+      }
       onSelectedItem={props.onIngredient}
       {...extraProps}
     />
