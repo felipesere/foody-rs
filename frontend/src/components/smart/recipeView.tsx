@@ -1,5 +1,6 @@
 import classNames from "classnames";
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
+import { toast } from "sonner";
 import type { Mealplan } from "../../api/v1/mealplans.ts";
 import {
   type SourceDetails,
@@ -25,6 +26,7 @@ import { QueryBoundary } from "../queryBoundary.tsx";
 import { EditableTag } from "../tags.tsx";
 import { AddToMealPlan } from "./addToMealplan.tsx";
 import { AddToShoppinglist } from "./addToShoppinglist.tsx";
+import { RecipeSteps } from "./recipeSteps.tsx";
 import { SelectIngredientWithQuantity } from "./selectIngredientWithQuantity.tsx";
 
 export const RecipeContext = createContext({
@@ -45,8 +47,11 @@ type RecipeViewProps = {
   onChangeQuantity: (name: IngredientInput["name"], quantity: string) => void;
   onSetNote: (notes: string) => void;
   onSetDuration: (duration: string) => void;
+  onSetSteps: (steps: string[]) => void;
   onAddToShoppinglist?: (shoppinglistId: Shoppinglist["id"]) => void;
   onAddToMealPlan?: (mealplan: Pick<Mealplan, "id" | "name">) => void;
+  /** Only offered for stored recipes; shown once the recipe has steps. */
+  onCook?: () => void;
 };
 
 export function RecipeView(props: RecipeViewProps) {
@@ -55,6 +60,8 @@ export function RecipeView(props: RecipeViewProps) {
   const recipe = props.recipe;
 
   const allRecipeTags = useRecipeTags();
+  // Set while a chosen book/website source is missing fields.
+  const [sourceProblem, setSourceProblem] = useState<string | null>(null);
 
   return (
     <div className="content-grid space-y-2lh pb-10lh">
@@ -62,7 +69,14 @@ export function RecipeView(props: RecipeViewProps) {
         {/* left or top */}
         <div className={"flex flex-col gap-1ch"}>
           <Name value={recipe.name} onBlur={props.onSetName} />
-          <ShowSource recipe={recipe} onBlur={props.onSetSource} />
+          <ShowSource
+            // Remount when entering/leaving edit mode, so a cancelled choice
+            // doesn't linger in the picker's local state.
+            key={String(editing)}
+            recipe={recipe}
+            onBlur={props.onSetSource}
+            onIncomplete={setSourceProblem}
+          />
           <div className={"flex flex-row gap-2ch"}>
             <p>Rating:</p>{" "}
             <Stars rating={recipe.rating || 0} setRating={props.onSetRating} />
@@ -91,14 +105,39 @@ export function RecipeView(props: RecipeViewProps) {
           </div>
         ) : null}
       </div>
+      {(editing || recipe.steps.length > 0) && (
+        <>
+          <Divider />
+          <RecipeSteps
+            editing={editing}
+            steps={recipe.steps}
+            onSetSteps={props.onSetSteps}
+          />
+        </>
+      )}
       <Divider />
       <ButtonGroup>
+        {props.onCook && !editing && recipe.steps.length > 0 && (
+          <Button label={"Cook"} dark onClick={props.onCook} />
+        )}
         <Button
           label={editing ? "Save" : "Edit"}
-          onClick={() => props.onSave(editing)}
+          onClick={() => {
+            if (editing && sourceProblem) {
+              toast.error(sourceProblem);
+              return;
+            }
+            props.onSave(editing);
+          }}
         />
         {editing && (
-          <Button label={"Cancel"} onClick={() => props.onCancel()} />
+          <Button
+            label={"Cancel"}
+            onClick={() => {
+              setSourceProblem(null);
+              props.onCancel();
+            }}
+          />
         )}
         {props.onAddToShoppinglist && (
           <AddToShoppinglist
@@ -353,6 +392,7 @@ function BookFields(props: BookSourceProps) {
 function ShowSource(props: {
   recipe: UnstoredRecipe;
   onBlur: (details: SourceDetails) => void;
+  onIncomplete: (problem: string | null) => void;
 }) {
   const recipe = props.recipe;
   const { editing } = useContext(RecipeContext);
@@ -362,25 +402,56 @@ function ShowSource(props: {
     url: recipe.source === "website" ? recipe.url : null,
     page: recipe.source === "book" ? recipe.page : null,
     title: recipe.source == "book" ? recipe.title : null,
+    author: recipe.source === "manual" ? recipe.author : null,
   });
 
-  const bubbleUpToParent = useCallback(() => {
-    if (sourceChoice === "book" && source.title && source.page) {
-      props.onBlur({
-        source: "book",
-        title: source.title,
-        page: source.page,
-        url: null,
-      });
-    } else if (sourceChoice === "website" && source.url) {
-      props.onBlur({
-        source: "website",
+  type Choice = SourceDetails["source"];
+  type Fields = typeof source;
+
+  // Reports the source as soon as it's complete, whether that's from picking
+  // a choice whose fields are already filled in or from finishing a field.
+  // While a chosen book/website is incomplete, says what's missing instead,
+  // so saving can't silently drop it.
+  const report = (choice: Choice, { title, page, url, author }: Fields) => {
+    const complete = (details: SourceDetails) => {
+      props.onIncomplete(null);
+      props.onBlur(details);
+    };
+    if (choice === "book") {
+      if (title && page) {
+        complete({ source: "book", title, page, url: null, author: null });
+      } else {
+        props.onIncomplete("A book source needs a title and a page.");
+      }
+    } else if (choice === "website") {
+      if (url) {
+        complete({
+          source: "website",
+          title: null,
+          page: null,
+          url,
+          author: null,
+        });
+      } else {
+        props.onIncomplete("A website source needs a URL.");
+      }
+    } else {
+      // Crediting a person is optional, so a manual source is always complete.
+      complete({
+        source: "manual",
         title: null,
         page: null,
-        url: source.url,
+        url: null,
+        author: author?.trim() || null,
       });
     }
-  }, [props.onBlur, sourceChoice, source]);
+  };
+
+  const choose = (choice: Choice) => {
+    setSourceChoice(choice);
+    report(choice, source);
+  };
+  const bubbleUpToParent = () => report(sourceChoice, source);
 
   if (editing) {
     return (
@@ -390,31 +461,48 @@ function ShowSource(props: {
             <input
               type="radio"
               id="book"
-              name="book"
+              name="source"
               value="book"
               checked={sourceChoice === "book"}
-              onChange={() => setSourceChoice("book")}
+              onChange={() => choose("book")}
             />
           </Labeled>
           <Labeled label={"Website"} htmlFor={"website"}>
             <input
               type="radio"
               id="website"
-              name="website"
+              name="source"
               value="website"
               checked={sourceChoice === "website"}
-              onChange={() => setSourceChoice("website")}
+              onChange={() => choose("website")}
+            />
+          </Labeled>
+          <Labeled label={"Manual"} htmlFor={"manual"}>
+            <input
+              type="radio"
+              id="manual"
+              name="source"
+              value="manual"
+              checked={sourceChoice === "manual"}
+              onChange={() => choose("manual")}
             />
           </Labeled>
         </div>
+        {sourceChoice === "manual" && (
+          <Input
+            type={"text"}
+            placeholder={"Whose recipe? (optional)"}
+            value={source.author || ""}
+            onChange={(author) => setSource((prev) => ({ ...prev, author }))}
+            onBlur={bubbleUpToParent}
+          />
+        )}
         {sourceChoice === "website" && (
           <Input
             type={"text"}
             placeholder={"The URL"}
             value={source.url || ""}
-            onChange={(url) =>
-              setSource(() => ({ url, page: null, title: null }))
-            }
+            onChange={(url) => setSource((prev) => ({ ...prev, url }))}
             onBlur={bubbleUpToParent}
           />
         )}
@@ -423,19 +511,9 @@ function ShowSource(props: {
             <BookSource
               source={source}
               onTitleChange={(title) =>
-                setSource((prev) => ({
-                  title: title,
-                  page: prev.page,
-                  url: null,
-                }))
+                setSource((prev) => ({ ...prev, title }))
               }
-              onPageChange={(page) =>
-                setSource((prev) => ({
-                  title: prev.title,
-                  page: page,
-                  url: null,
-                }))
-              }
+              onPageChange={(page) => setSource((prev) => ({ ...prev, page }))}
               onBlur={bubbleUpToParent}
             />
           </div>
@@ -460,6 +538,8 @@ function ShowSource(props: {
         </div>
       );
     }
+    case "manual":
+      return source.author ? <p>{`From ${source.author}`}</p> : null;
   }
 }
 

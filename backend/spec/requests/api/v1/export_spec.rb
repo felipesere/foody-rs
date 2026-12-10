@@ -33,7 +33,8 @@ RSpec.describe "Api::V1::Export", type: :request do
     end
 
     it "dumps recipes with their ingredients and quantities" do
-      recipe = create(:recipe, name: "Shortbread", tags: ["dessert"], rating: 4, notes: "chill it", duration: "30m")
+      recipe = create(:recipe, name: "Shortbread", tags: ["dessert"], rating: 4, notes: "chill it", duration: "30m",
+        steps: ["Cream the butter and sugar.", "Bake for 20 minutes."])
       flour = create(:ingredient, name: "Flour")
       butter = create(:ingredient, name: "Butter")
       create(:recipe_ingredient, recipe: recipe, ingredient: flour, unit: "gram", value: 250.0)
@@ -47,10 +48,13 @@ RSpec.describe "Api::V1::Export", type: :request do
         "source" => "book",
         "book_title" => "The Cookbook",
         "book_page" => 42,
+        "website_url" => nil,
+        "author" => nil,
         "tags" => ["dessert"],
         "rating" => 4,
         "notes" => "chill it",
-        "duration" => "30m"
+        "duration" => "30m",
+        "steps" => ["Cream the butter and sugar.", "Bake for 20 minutes."]
       )
       expect(exported["ingredients"].map { |i| i["name"] }).to eq(["Butter", "Flour"])
       expect(exported["ingredients"].map { |i| i["quantity"] }).to eq([
@@ -114,7 +118,7 @@ RSpec.describe "Api::V1::Export", type: :request do
     it "produces a dump the importer accepts unchanged" do
       aisle = create(:aisle, name: "dairy", order: 1)
       butter = create(:ingredient, name: "Butter", tags: ["spread"], aisle: aisle)
-      recipe = create(:recipe, name: "Shortbread", tags: ["dessert"], rating: 4)
+      recipe = create(:recipe, :manual, author: "Grandma", name: "Shortbread", tags: ["dessert"], rating: 4, steps: ["Mix.", "Bake."])
       create(:recipe_ingredient, recipe: recipe, ingredient: butter, unit: "gram", value: 125.0)
       plan = create(:mealplan, name: "Week 1")
       create(:mealplan_meal, mealplan: plan, recipe: recipe, section: "snacks")

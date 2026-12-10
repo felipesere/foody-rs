@@ -131,6 +131,44 @@ RSpec.describe "Api::V1::Import", type: :request do
       expect(Recipe.find_by(name: "Shortbread").book_title).to eq("No book")
     end
 
+    it "imports a manual recipe with its author" do
+      payload["recipes"][0].merge!("source" => "manual", "book_title" => nil, "book_page" => nil, "author" => "Grandma")
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: "manual", author: "Grandma")
+    end
+
+    it "imports a recipe's steps, defaulting to none for older dumps" do
+      payload["recipes"][0]["steps"] = ["Rub the butter into the flour.", "Bake."]
+      payload["recipes"] << {"name" => "Old Dump Recipe", "source" => "website", "website_url" => "https://example.com"}
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread").steps).to eq(["Rub the butter into the flour.", "Bake."])
+      expect(Recipe.find_by(name: "Old Dump Recipe").steps).to eq([])
+    end
+
+    it "treats a recipe without a source as manual, dropping a stale book title" do
+      payload["recipes"][0].merge!("source" => "", "book_title" => "Joy", "book_page" => 3)
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:success)
+      expect(Recipe.find_by(name: "Shortbread")).to have_attributes(source: "manual", book_title: nil, book_page: nil)
+    end
+
+    it "rejects steps that aren't a list of text, naming the recipe" do
+      payload["recipes"][0]["steps"] = {"1" => "Mix"}
+
+      post "/api/v1/import", params: payload.to_json, headers: {"Content-Type" => "application/json"}
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"].first).to include("Steps must be a list of text", "recipe: Shortbread")
+    end
+
     it "rejects malformed JSON with 400" do
       post "/api/v1/import", params: "not json", headers: {"Content-Type" => "application/json"}
       expect(response).to have_http_status(:bad_request)

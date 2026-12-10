@@ -17,14 +17,16 @@ function NewRecipePage() {
     kind: "recipe",
     ingredients: [],
     name: "",
-    source: "book",
-    title: "",
-    page: 0,
+    source: "manual",
+    title: null,
+    page: null,
     url: null,
+    author: null,
     rating: 0,
     tags: [],
     notes: "",
     duration: null,
+    steps: [],
   });
   const navigate = useNavigate({ from: "/recipes/new" });
 
@@ -41,32 +43,14 @@ function NewRecipePage() {
         onCancel={() => navigate({ to: "/recipes" })}
         recipe={recipe}
         onSetName={(name) => setRecipe((prev) => ({ ...prev, name }))}
-        onSetSource={(source) => {
-          if (source.source === "book") {
-            setRecipe((prev) => ({
-              ...prev,
-              source: "book",
-              page: source.page,
-              title: source.title,
-              url: null,
-            }));
-          }
-          if (source.source === "website") {
-            setRecipe((prev) => ({
-              ...prev,
-              source: "website",
-              page: null,
-              title: null,
-              url: source.url,
-            }));
-          }
-        }}
+        onSetSource={(source) => setRecipe((prev) => ({ ...prev, ...source }))}
         onSetTags={(tags) => setRecipe((prev) => ({ ...prev, tags }))}
         onSetRating={(rating) => setRecipe((prev) => ({ ...prev, rating }))}
         onSetDuration={(duration) =>
           setRecipe((prev) => ({ ...prev, duration }))
         }
         onSetNote={(notes) => setRecipe((prev) => ({ ...prev, notes }))}
+        onSetSteps={(steps) => setRecipe((prev) => ({ ...prev, steps }))}
         onAddedIngredient={(ingredient, quantity) => {
           setRecipe((prev) => ({
             ...prev,

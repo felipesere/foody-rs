@@ -27,11 +27,12 @@ export const RecipesBaseSchema = v.strictObject({
   rating: v.nullable(v.number()),
   notes: v.nullable(v.string()),
   duration: v.nullable(v.string()),
+  steps: v.array(v.string()),
   ingredients: v.array(RecipeIngredientSchema),
 });
 
 // The source-discriminated fields, mirroring exactly what the backend
-// serializes (every recipe carries title/page/url, with nulls for the fields
+// serializes (every recipe carries title/page/url/author, with nulls for the fields
 // that don't apply to its source). RecipeSchema and SourceSchema are both built
 // from these so the two can never drift apart.
 const BookSourceSchema = v.strictObject({
@@ -39,6 +40,7 @@ const BookSourceSchema = v.strictObject({
   title: v.string(),
   page: v.number(),
   url: v.null(),
+  author: v.null(),
 });
 
 const WebsiteSourceSchema = v.strictObject({
@@ -46,11 +48,23 @@ const WebsiteSourceSchema = v.strictObject({
   title: v.null(),
   page: v.null(),
   url: v.string(),
+  author: v.null(),
+});
+
+// A recipe written into Foody itself, optionally crediting the person it came
+// from (e.g. a handed-down family recipe).
+const ManualSourceSchema = v.strictObject({
+  source: v.literal("manual"),
+  title: v.null(),
+  page: v.null(),
+  url: v.null(),
+  author: v.nullable(v.string()),
 });
 
 export const SourceSchema = v.variant("source", [
   BookSourceSchema,
   WebsiteSourceSchema,
+  ManualSourceSchema,
 ]);
 
 export type SourceDetails = v.InferOutput<typeof SourceSchema>;
@@ -65,7 +79,16 @@ const WebsiteSchema = v.object({
   ...RecipesBaseSchema.entries,
 });
 
-export const RecipeSchema = v.variant("source", [BookSchema, WebsiteSchema]);
+const ManualSchema = v.object({
+  ...ManualSourceSchema.entries,
+  ...RecipesBaseSchema.entries,
+});
+
+export const RecipeSchema = v.variant("source", [
+  BookSchema,
+  WebsiteSchema,
+  ManualSchema,
+]);
 
 export type Recipe = v.InferOutput<typeof RecipeSchema>;
 
@@ -119,11 +142,8 @@ export function useCreateRecipe(navigate: (id: number) => void) {
         rating: vars.rating,
         notes: vars.notes,
         duration: vars.duration,
-        ...sourcePayload(
-          vars.source === "book"
-            ? { source: "book", title: vars.title, page: vars.page }
-            : { source: "website", url: vars.url },
-        ),
+        steps: vars.steps,
+        ...sourcePayload(vars),
       };
       // Rails parses each quantity from a string (e.g. "500g"), so re-render
       // the parsed Quantity back into that form.
@@ -147,31 +167,17 @@ export function useCreateRecipe(navigate: (id: number) => void) {
   });
 }
 
-/**
- * The source-discriminated portion of a recipe as callers express it (`title` /
- * `page` / `url`). Rails names these columns differently, so all writes funnel
- * through `sourcePayload` for one consistent translation.
- */
-export type SourceInput =
-  | { source: "book"; title: string; page: number }
-  | { source: "website"; url: string };
-
 // Rails' recipes#create/#update read `params.require(:recipe)` and name the
-// source columns book_title / book_page / website_url.
-function sourcePayload(source: SourceInput) {
-  return source.source === "book"
-    ? {
-        source: "book",
-        book_title: source.title,
-        book_page: source.page,
-        website_url: null,
-      }
-    : {
-        source: "website",
-        website_url: source.url,
-        book_title: null,
-        book_page: null,
-      };
+// source columns book_title / book_page / website_url / author. The schema already pins
+// the fields a source doesn't use to null, so they map across one-to-one.
+function sourcePayload(details: SourceDetails) {
+  return {
+    source: details.source,
+    book_title: details.title,
+    book_page: details.page,
+    website_url: details.url,
+    author: details.author,
+  };
 }
 
 export type RecipeUpdate = {
@@ -181,7 +187,8 @@ export type RecipeUpdate = {
   tags?: string[];
   rating?: number;
   duration?: string;
-  source?: SourceInput;
+  steps?: string[];
+  source?: SourceDetails;
 };
 
 export function useUpdateRecipe() {

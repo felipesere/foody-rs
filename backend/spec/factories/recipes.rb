@@ -9,6 +9,12 @@ FactoryBot.define do
     notes { "" }
     group { Current.group || association(:group) }
 
+    trait :manual do
+      source { "manual" }
+      book_title { nil }
+      book_page { nil }
+    end
+
     trait :website do
       source { "website" }
       book_title { nil }

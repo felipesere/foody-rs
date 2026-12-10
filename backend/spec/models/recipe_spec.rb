@@ -14,6 +14,33 @@ RSpec.describe Recipe, type: :model do
       expect(recipe.errors[:source]).to be_present
     end
 
+    it "allows a manual source, with or without an author" do
+      expect(build(:recipe, :manual)).to be_valid
+      expect(build(:recipe, :manual, author: "Grandma")).to be_valid
+    end
+
+    it "drops credit details that don't belong to the source" do
+      manual = create(:recipe, source: "manual", book_title: "Joy", book_page: 3, website_url: "https://x.example", author: "Grandma")
+      expect(manual).to have_attributes(book_title: nil, book_page: nil, website_url: nil, author: "Grandma")
+
+      book = create(:recipe, source: "book", book_title: "Joy", book_page: 3, website_url: "https://x.example", author: "Grandma")
+      expect(book).to have_attributes(book_title: "Joy", book_page: 3, website_url: nil, author: nil)
+
+      website = create(:recipe, :website, book_title: "Joy", book_page: 3)
+      expect(website).to have_attributes(book_title: nil, book_page: nil, website_url: "https://example.com/recipe")
+    end
+
+    it "requires a source" do
+      [nil, ""].each do |source|
+        expect(build(:recipe, :manual, source: source)).not_to be_valid
+      end
+    end
+
+    it "treats a blank author as none" do
+      expect(create(:recipe, :manual, author: "  ").author).to be_nil
+      expect(create(:recipe, :manual, author: " Grandma ").author).to eq("Grandma")
+    end
+
     context "when source is 'book'" do
       it "requires book_title and book_page" do
         recipe = build(:recipe, source: "book", book_title: nil, book_page: nil)
@@ -38,6 +65,25 @@ RSpec.describe Recipe, type: :model do
       it "does not require book_title or book_page" do
         recipe = build(:recipe, :website)
         expect(recipe).to be_valid
+      end
+    end
+  end
+
+  describe "steps" do
+    it "defaults to no steps" do
+      expect(create(:recipe).steps).to eq([])
+    end
+
+    it "keeps steps in order, stripping whitespace and dropping empty ones" do
+      recipe = create(:recipe, steps: ["  Chop the onions. ", "", "   ", "Fry them.\nStir often."])
+      expect(recipe.reload.steps).to eq(["Chop the onions.", "Fry them.\nStir often."])
+    end
+
+    it "rejects steps that aren't a list of text" do
+      [{"1" => "Mix"}, "Mix", [1, 2], [["Mix"]]].each do |steps|
+        recipe = build(:recipe, steps: steps)
+        expect(recipe).not_to be_valid, "expected #{steps.inspect} to be rejected"
+        expect(recipe.errors[:steps]).to include("must be a list of text")
       end
     end
   end

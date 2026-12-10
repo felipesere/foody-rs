@@ -6,12 +6,14 @@
   "url": null,
   "title": "Joy of Cooking",
   "page": 42,
+  "author": null,
   "tags": [
     "dessert"
   ],
   "rating": 4,
   "notes": "Family favourite",
   "duration": "60",
+  "steps": [],
   "ingredients": [
     {
       "kind": "recipe_ingredient",

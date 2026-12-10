@@ -6,6 +6,7 @@
   "url": "https://example.com/pasta",
   "title": null,
   "page": null,
+  "author": null,
   "tags": [
     "dinner",
     "quick"
@@ -13,6 +14,7 @@
   "rating": 3,
   "notes": "30 minutes flat",
   "duration": "30",
+  "steps": [],
   "ingredients": [
     {
       "kind": "recipe_ingredient",

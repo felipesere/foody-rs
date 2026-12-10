@@ -12,10 +12,12 @@ class RecipeSerializer
       url: @recipe.website_url,
       title: @recipe.book_title,
       page: @recipe.book_page,
+      author: @recipe.author,
       tags: @recipe.tags,
       rating: @recipe.rating,
       notes: @recipe.notes,
       duration: @recipe.duration,
+      steps: @recipe.steps,
       ingredients: sorted_recipe_ingredients.map { |ri| ingredient_with_quantity(ri) }
     }
   end

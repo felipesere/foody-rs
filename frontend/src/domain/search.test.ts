@@ -42,7 +42,9 @@ const recipes: Recipe[] = [
     url: "https://somewhere.com",
     title: null,
     page: null,
+    author: null,
     duration: null,
+    steps: [],
   },
   {
     kind: "recipe",
@@ -83,7 +85,9 @@ const recipes: Recipe[] = [
     url: null,
     title: "simplissime",
     page: 1,
+    author: null,
     duration: null,
+    steps: [],
   },
 ];
 

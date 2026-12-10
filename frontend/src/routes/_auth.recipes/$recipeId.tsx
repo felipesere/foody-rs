@@ -6,6 +6,7 @@ import { useAddMeal } from "../../api/v1/mealplans.ts";
 import {
   type Recipe,
   type RecipeUpdate,
+  type SourceDetails,
   type UnstoredRecipe,
   useAddRecipeIngredient,
   useRecipe,
@@ -35,13 +36,9 @@ type Change =
   | { type: "tags"; value: string[] }
   | { type: "notes"; value: string }
   | { type: "duration"; value: string }
+  | { type: "steps"; value: string[] }
   | { type: "rating"; value: number }
-  | {
-      type: "source";
-      value:
-        | { type: "book"; title: string; page: number }
-        | { type: "website"; url: string };
-    }
+  | { type: "source"; value: SourceDetails }
   | {
       type: "ingredients";
       value:
@@ -80,26 +77,14 @@ function applyChanges(
       case "duration":
         copy.duration = change.value;
         break;
+      case "steps":
+        copy.steps = change.value;
+        break;
       case "rating":
         copy.rating = change.value;
         break;
       case "source":
-        copy =
-          change.value.type === "website"
-            ? {
-                ...copy,
-                source: "website",
-                url: change.value.url,
-                title: null,
-                page: null,
-              }
-            : {
-                ...copy,
-                source: "book",
-                title: change.value.title,
-                page: change.value.page,
-                url: null,
-              };
+        copy = { ...copy, ...change.value };
         break;
       case "ingredients":
         if (change.value.type === "remove") {
@@ -177,19 +162,16 @@ function RecipePage() {
           update.duration = change.value;
           hasFieldChange = true;
           break;
+        case "steps":
+          update.steps = change.value;
+          hasFieldChange = true;
+          break;
         case "rating":
           update.rating = change.value;
           hasFieldChange = true;
           break;
         case "source":
-          update.source =
-            change.value.type === "book"
-              ? {
-                  source: "book",
-                  title: change.value.title,
-                  page: change.value.page,
-                }
-              : { source: "website", url: change.value.url };
+          update.source = change.value;
           hasFieldChange = true;
           break;
         case "ingredients":
@@ -246,29 +228,9 @@ function RecipePage() {
         onSetName={(name) => {
           setChanges((prev) => [...prev, { type: "name", value: name }]);
         }}
-        onSetSource={(source) => {
-          if (source.source === "book") {
-            setChanges((prev) => [
-              ...prev,
-              {
-                type: "source",
-                value: {
-                  type: "book",
-                  title: source.title,
-                  page: source.page,
-                },
-              },
-            ]);
-          } else {
-            setChanges((prev) => [
-              ...prev,
-              {
-                type: "source",
-                value: { type: "website", url: source.url },
-              },
-            ]);
-          }
-        }}
+        onSetSource={(source) =>
+          setChanges((prev) => [...prev, { type: "source", value: source }])
+        }
         onSetTags={(tags) =>
           setChanges((prev) => [...prev, { type: "tags", value: tags }])
         }
@@ -280,6 +242,9 @@ function RecipePage() {
         }
         onSetNote={(notes) =>
           setChanges((prev) => [...prev, { type: "notes", value: notes }])
+        }
+        onSetSteps={(steps) =>
+          setChanges((prev) => [...prev, { type: "steps", value: steps }])
         }
         onAddedIngredient={(ingredient, quantity) => {
           setChanges((prev) => [
@@ -320,6 +285,9 @@ function RecipePage() {
         onAddToShoppinglist={(shoppinglistId) => {
           addRecipe.mutate({ recipeId: id, shoppinglistId });
         }}
+        onCook={() =>
+          navigate({ to: "/recipes/$recipeId/cook", params: { recipeId } })
+        }
         onChangeQuantity={(name, quantity) => {
           const ing = recipe.ingredients.find(
             (i) => i.ingredient.name === name,

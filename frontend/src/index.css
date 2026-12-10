@@ -96,7 +96,10 @@ body {
   position-try-fallbacks: flip-inline, flip-start;
   position-try-order: most-width;
 }
-.new-single-select:popover-open {
+/* Restate the browser's hiding of a closed popover, so a display utility
+   (e.g. `flex`) passed to Popup.Pane can't leave the menu stuck open. */
+.new-single-select:not(:popover-open) {
+  display: none;
 }
 
 /* Interim placeholder... */

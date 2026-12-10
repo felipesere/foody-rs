@@ -1,0 +1,45 @@
+{
+  "kind": "recipe",
+  "id": 1,
+  "name": "Grandma's Stew",
+  "source": "manual",
+  "url": null,
+  "title": null,
+  "page": null,
+  "author": "Grandma",
+  "tags": [
+    "dinner"
+  ],
+  "rating": 5,
+  "notes": "",
+  "duration": "90",
+  "steps": [
+    "Brown the onions.",
+    "Add the stock and simmer for an hour."
+  ],
+  "ingredients": [
+    {
+      "kind": "recipe_ingredient",
+      "id": 1,
+      "ingredient": {
+        "kind": "ingredient",
+        "id": 1,
+        "name": "Onions",
+        "tags": [],
+        "aisle": {
+          "id": 1,
+          "name": "Produce",
+          "order": 1
+        },
+        "storage": null
+      },
+      "quantities": [
+        {
+          "unit": "count",
+          "value": 2.0,
+          "text": null
+        }
+      ]
+    }
+  ]
+}
