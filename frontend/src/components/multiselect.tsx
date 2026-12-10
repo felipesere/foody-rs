@@ -39,8 +39,8 @@ export function MultiSelect(props: Props) {
         className={props.className}
         type={"button"}
       />
-      <Popup.Pane>
-        <ol className={"space-y-1lh max-h-96 overflow-scroll"}>
+      <Popup.Pane className={"flex flex-col"}>
+        <ol className={"space-y-1lh max-h-96 min-h-0 overflow-y-auto"}>
           <form.Field
             name={"items"}
             children={(itemsField) => {

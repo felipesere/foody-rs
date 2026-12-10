@@ -61,8 +61,8 @@ function InnerSelectAisle(props: Props) {
   return (
     <Popup>
       <Popup.OpenButton label={"Select aisle"} />
-      <Popup.Pane>
-        <ol className={"space-y-1lh max-h-96 overflow-scroll"}>
+      <Popup.Pane className={"flex flex-col"}>
+        <ol className={"space-y-1lh max-h-96 min-h-0 overflow-y-auto"}>
           <form.Subscribe
             selector={(state) => [state.values.selected]}
             children={([selected]) => {
