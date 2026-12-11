@@ -26,6 +26,7 @@ function NewRecipePage() {
     tags: [],
     notes: "",
     duration: null,
+    servings: null,
     steps: [],
   });
   const navigate = useNavigate({ from: "/recipes/new" });
@@ -48,6 +49,9 @@ function NewRecipePage() {
         onSetRating={(rating) => setRecipe((prev) => ({ ...prev, rating }))}
         onSetDuration={(duration) =>
           setRecipe((prev) => ({ ...prev, duration }))
+        }
+        onSetServings={(servings) =>
+          setRecipe((prev) => ({ ...prev, servings }))
         }
         onSetNote={(notes) => setRecipe((prev) => ({ ...prev, notes }))}
         onSetSteps={(steps) => setRecipe((prev) => ({ ...prev, steps }))}

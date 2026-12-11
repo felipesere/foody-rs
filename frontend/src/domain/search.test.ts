@@ -44,6 +44,7 @@ const recipes: Recipe[] = [
     page: null,
     author: null,
     duration: null,
+    servings: null,
     steps: [],
   },
   {
@@ -87,6 +88,7 @@ const recipes: Recipe[] = [
     page: 1,
     author: null,
     duration: null,
+    servings: null,
     steps: [],
   },
 ];

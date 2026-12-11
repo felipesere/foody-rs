@@ -43,7 +43,7 @@ class Api::V1::RecipesController < ApplicationController
   def recipe_params
     params.require(:recipe).permit(
       :name, :source, :book_title, :book_page, :website_url, :author,
-      :rating, :notes, :duration, tags: [], steps: []
+      :rating, :notes, :duration, :servings, tags: [], steps: []
     )
   end
 

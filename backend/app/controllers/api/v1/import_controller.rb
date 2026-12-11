@@ -98,6 +98,7 @@ class Api::V1::ImportController < ApplicationController
         rating: attrs["rating"] || 0,
         notes: attrs["notes"] || "",
         duration: attrs["duration"],
+        servings: attrs["servings"],
         steps: attrs["steps"] || []
       )
       stamp(recipe, attrs["created_at"])

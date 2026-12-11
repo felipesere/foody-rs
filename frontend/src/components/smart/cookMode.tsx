@@ -2,7 +2,11 @@ import classnames from "classnames";
 import { useEffect, useRef, useState } from "react";
 import type { Recipe } from "../../api/v1/recipes.ts";
 import { useCookProgress } from "../../hooks/useCookProgress.ts";
-import { humanize } from "../../quantities.ts";
+import {
+  displayQuantity,
+  portionScale,
+  scaleQuantity,
+} from "../../quantities.ts";
 import { Button } from "../button.tsx";
 import { ButtonGroup } from "../buttonGroup.tsx";
 import { Progressbar } from "../progressbar.tsx";
@@ -12,8 +16,14 @@ import { Progressbar } from "../progressbar.tsx";
  * not yet done is highlighted and kept in view. Ingredients sit alongside on
  * wide screens and behind a toggle on phones.
  */
-export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
+export function CookMode(props: {
+  recipe: Recipe;
+  /** Portions picked on the recipe page, to scale the ingredients to. */
+  portions?: number;
+  onBack: () => void;
+}) {
   const { recipe } = props;
+  const scale = portionScale(recipe.servings, props.portions);
   const progress = useCookProgress(recipe.id, recipe.steps);
   const [showIngredients, setShowIngredients] = useState(false);
 
@@ -70,7 +80,9 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
           <section
             className={classnames("sm:block", { hidden: !showIngredients })}
           >
-            <h2 className="uppercase">Ingredients:</h2>
+            <h2 className="uppercase">
+              Ingredients{scale !== 1 && ` (for ${props.portions})`}:
+            </h2>
             <ul>
               {recipe.ingredients.map(({ ingredient, quantities }) => {
                 const isGot = got.has(ingredient.id);
@@ -90,7 +102,7 @@ export function CookMode(props: { recipe: Recipe; onBack: () => void }) {
                       <span aria-hidden>{isGot ? "☑" : "☐"}</span>
                       <span className="flex-1">{ingredient.name}</span>
                       <span className="flex-none">
-                        {humanize(quantities[0])}
+                        {displayQuantity(scaleQuantity(quantities[0], scale))}
                       </span>
                     </button>
                   </li>

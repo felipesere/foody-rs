@@ -3,10 +3,11 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { TimeoutError } from "ky";
 import { toast } from "sonner";
 import * as v from "valibot";
 import { humanize } from "../../quantities.ts";
-import { http, useApiMutation } from "./index.ts";
+import { apiErrorMessage, http, useApiMutation } from "./index.ts";
 import { TagsSchema } from "./ingredient.ts";
 import { IngredientSchema, QuantitySchema } from "./shoppinglists.ts";
 
@@ -27,6 +28,8 @@ export const RecipesBaseSchema = v.strictObject({
   rating: v.nullable(v.number()),
   notes: v.nullable(v.string()),
   duration: v.nullable(v.string()),
+  /** Portions the recipe makes as written; null when nobody has said. */
+  servings: v.nullable(v.number()),
   steps: v.array(v.string()),
   ingredients: v.array(RecipeIngredientSchema),
 });
@@ -142,6 +145,7 @@ export function useCreateRecipe(navigate: (id: number) => void) {
         rating: vars.rating,
         notes: vars.notes,
         duration: vars.duration,
+        servings: vars.servings,
         steps: vars.steps,
         ...sourcePayload(vars),
       };
@@ -187,6 +191,7 @@ export type RecipeUpdate = {
   tags?: string[];
   rating?: number;
   duration?: string;
+  servings?: number | null;
   steps?: string[];
   source?: SourceDetails;
 };
@@ -206,6 +211,42 @@ export function useUpdateRecipe() {
     invalidates: (vars) => [["recipe", vars.recipeId], ["recipes"]],
     onSuccess: (data) => {
       toast(`Updated "${data.name}"`);
+    },
+  });
+}
+
+/**
+ * "Add from photo": the backend reads the photos' text (OCR, on the server)
+ * and stores the recipe it finds, so this resolves to the new, stored recipe.
+ */
+export function useCreateRecipeFromPhotos(navigate: (id: number) => void) {
+  const queryClient = useQueryClient();
+  return useApiMutation({
+    mutationFn: async (photos: Blob[]) => {
+      const body = new FormData();
+      photos.forEach((photo, i) => {
+        body.append("images[]", photo, `photo-${i + 1}.jpg`);
+      });
+      try {
+        return v.parse(
+          RecipeSchema,
+          await http
+            // OCR takes a while on a small server; ky's default 10s isn't enough.
+            .post("api/v1/recipes/from_photos", { body, timeout: 180_000 })
+            .json(),
+        );
+      } catch (error) {
+        throw new Error(
+          error instanceof TimeoutError
+            ? "Reading the photo took too long; try again."
+            : apiErrorMessage(error),
+        );
+      }
+    },
+    invalidates: () => [["recipes"], ["ingredients"]],
+    onSuccess: (data) => {
+      queryClient.setQueryData(["recipe", data.id], data);
+      navigate(data.id);
     },
   });
 }

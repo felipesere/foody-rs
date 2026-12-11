@@ -35,7 +35,9 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips sqlite3 && \
+    # tesseract-ocr reads recipe photos ("Add from photo"; see
+    # RecipePhotoReader.languages).
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips sqlite3 tesseract-ocr tesseract-ocr-eng && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
@@ -44,6 +46,10 @@ ENV RAILS_ENV="production" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
+
+# Thruster otherwise drops requests after 30s; reading recipe photos can take
+# up to RecipePhotoReader::TIMEOUT_SECONDS (120s) on the Pi nodes.
+ENV HTTP_WRITE_TIMEOUT="150"
 
 # ---------------------------------------------------------------------------
 # 2. Build gems and assemble the app

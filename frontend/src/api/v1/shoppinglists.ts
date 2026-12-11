@@ -123,9 +123,16 @@ export function useShoppinglist(shoppinglistId: number) {
 
 export function useAddRecipe() {
   return useApiMutation({
-    mutationFn: (vars: { shoppinglistId: number; recipeId: number }) =>
+    mutationFn: (vars: {
+      shoppinglistId: number;
+      recipeId: number;
+      // The amounts the recipe page shows, when scaled for other portions;
+      // otherwise the recipe's own are added.
+      quantities?: Array<Quantity & { ingredient_id: number }>;
+    }) =>
       http.post(
         `api/v1/shoppinglists/${vars.shoppinglistId}/recipes/${vars.recipeId}`,
+        vars.quantities ? { json: { quantities: vars.quantities } } : {},
       ),
     invalidates: (vars) => [listKey(vars.shoppinglistId)],
   });
