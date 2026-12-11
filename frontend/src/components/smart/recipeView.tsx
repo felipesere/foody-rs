@@ -8,13 +8,18 @@ import {
   useRecipes,
   useRecipeTags,
 } from "../../api/v1/recipes.ts";
-import type { Shoppinglist } from "../../api/v1/shoppinglists.ts";
+import type { Quantity, Shoppinglist } from "../../api/v1/shoppinglists.ts";
 
 /** The ingredient shape carried by an unstored recipe's ingredient list. */
 type IngredientInput = UnstoredRecipe["ingredients"][number]["ingredient"];
 
 import { orderByAisles } from "../../domain/orderByAisle.ts";
-import { humanize } from "../../quantities.ts";
+import {
+  displayQuantity,
+  humanize,
+  portionScale,
+  scaleQuantity,
+} from "../../quantities.ts";
 import { Button } from "../button.tsx";
 import { ButtonGroup } from "../buttonGroup.tsx";
 import { DeleteIcon } from "../deleteButton.tsx";
@@ -46,13 +51,22 @@ type RecipeViewProps = {
   onAddedIngredient: (ingredient: IngredientInput, quantity: string) => void;
   onRemoveIngredient: (name: IngredientInput["name"]) => void;
   onChangeQuantity: (name: IngredientInput["name"], quantity: string) => void;
+  // Swap a recipe's ingredient for the one called `newName` (e.g. fixing a
+  // name OCR misread). Without it, names can't be edited.
+  onRenameIngredient?: (name: IngredientInput["name"], newName: string) => void;
   onSetNote: (notes: string) => void;
   onSetDuration: (duration: string) => void;
+  onSetServings: (servings: number | null) => void;
   onSetSteps: (steps: string[]) => void;
-  onAddToShoppinglist?: (shoppinglistId: Shoppinglist["id"]) => void;
+  // With the amounts shown when they're scaled for other portions.
+  onAddToShoppinglist?: (
+    shoppinglistId: Shoppinglist["id"],
+    quantities?: Array<Quantity & { ingredient_id: number }>,
+  ) => void;
   onAddToMealPlan?: (mealplan: Pick<Mealplan, "id" | "name">) => void;
-  /** Only offered for stored recipes; shown once the recipe has steps. */
-  onCook?: () => void;
+  /** Only offered for stored recipes; shown once the recipe has steps.
+   * Gets the number of portions picked on the slider (null if unscaled). */
+  onCook?: (portions: number | null) => void;
 };
 
 export function RecipeView(props: RecipeViewProps) {
@@ -63,6 +77,9 @@ export function RecipeView(props: RecipeViewProps) {
   const allRecipeTags = useRecipeTags();
   // Set while a chosen book/website source is missing fields.
   const [sourceProblem, setSourceProblem] = useState<string | null>(null);
+  // Portions picked on the slider; null means "as written".
+  const [portions, setPortions] = useState<number | null>(null);
+  const scale = editing ? 1 : portionScale(recipe.servings, portions);
 
   return (
     <div className="content-grid space-y-1ch pb-10lh">
@@ -92,12 +109,23 @@ export function RecipeView(props: RecipeViewProps) {
             duration={recipe.duration}
             onSetDuration={props.onSetDuration}
           />
+          <Servings
+            servings={recipe.servings}
+            portions={portions}
+            onSetServings={(servings) => {
+              setPortions(null);
+              props.onSetServings(servings);
+            }}
+            onSetPortions={setPortions}
+          />
           <Divider />
           <Ingredients
             ingredients={recipe.ingredients}
+            scale={scale}
             onIngredient={props.onAddedIngredient}
             onRemove={props.onRemoveIngredient}
             onChangeQuantity={props.onChangeQuantity}
+            onRename={props.onRenameIngredient}
           />
         </div>
         {editing || recipe.notes ? (
@@ -119,7 +147,11 @@ export function RecipeView(props: RecipeViewProps) {
       <Divider />
       <ButtonGroup>
         {props.onCook && !editing && recipe.steps.length > 0 && (
-          <Button label={"Cook"} dark onClick={props.onCook} />
+          <Button
+            label={"Cook"}
+            dark
+            onClick={() => props.onCook?.(portions)}
+          />
         )}
         <Button
           label={editing ? "Save" : "Edit"}
@@ -144,7 +176,15 @@ export function RecipeView(props: RecipeViewProps) {
           <AddToShoppinglist
             label={"Add to Shoppinglist"}
             onSelect={(shoppinglist) => {
-              props.onAddToShoppinglist?.(shoppinglist.id);
+              props.onAddToShoppinglist?.(
+                shoppinglist.id,
+                scale === 1
+                  ? undefined
+                  : recipe.ingredients.map((ri) => ({
+                      ingredient_id: ri.ingredient.id,
+                      ...scaleQuantity(ri.quantities[0], scale),
+                    })),
+              );
             }}
           />
         )}
@@ -212,11 +252,15 @@ function Notes(props: { value: string; onBlur: (v: string) => void }) {
 
 function Ingredients(props: {
   ingredients: UnstoredRecipe["ingredients"];
+  /** Multiplier for the displayed quantities (portions / servings). */
+  scale: number;
   onIngredient: (i: IngredientInput, quantity: string) => void;
   onRemove: (name: IngredientInput["name"]) => void;
   onChangeQuantity: (name: IngredientInput["name"], quantity: string) => void;
+  onRename?: (name: IngredientInput["name"], newName: string) => void;
 }) {
   const { editing } = useContext(RecipeContext);
+  const { onRename } = props;
 
   const sections = orderByAisles(props.ingredients);
   return (
@@ -228,7 +272,13 @@ function Ingredients(props: {
             return (
               <ul key={name}>
                 {ingredients.items.map((ingredient) => {
-                  const quantity = humanize(ingredient.quantities[0]);
+                  // As stored while editing, so an untouched quantity saves
+                  // unchanged; scaled and easiest to read otherwise.
+                  const quantity = editing
+                    ? humanize(ingredient.quantities[0])
+                    : displayQuantity(
+                        scaleQuantity(ingredient.quantities[0], props.scale),
+                      );
                   const name = ingredient.ingredient.name;
                   return (
                     <IngredientView
@@ -237,6 +287,9 @@ function Ingredients(props: {
                       quantity={quantity}
                       onRemove={() => props.onRemove(name)}
                       onChangeQuantity={(q) => props.onChangeQuantity(name, q)}
+                      onRename={
+                        onRename && ((newName) => onRename(name, newName))
+                      }
                     />
                   );
                 })}
@@ -284,6 +337,90 @@ function Duration(props: {
   return null;
 }
 
+/**
+ * How many portions the recipe makes. Editing sets the number as written;
+ * viewing offers a slider that scales the ingredients to more or fewer
+ * portions without changing the recipe.
+ */
+function Servings(props: {
+  servings: number | null;
+  portions: number | null;
+  onSetServings: (servings: number | null) => void;
+  onSetPortions: (portions: number | null) => void;
+}) {
+  const { editing } = useContext(RecipeContext);
+  if (editing) {
+    return (
+      <div className={"flex flex-row gap-1ch"}>
+        <p>Serves:</p>
+        <Input
+          type={"text"}
+          placeholder={"portions"}
+          value={props.servings ? String(props.servings) : ""}
+          onChange={() => {}}
+          onBlur={(value) => {
+            const parsed = Number.parseInt(value);
+            const servings = parsed > 0 ? parsed : null;
+            if (servings !== props.servings) {
+              props.onSetServings(servings);
+            }
+          }}
+        />
+      </div>
+    );
+  }
+  if (!props.servings) {
+    return null;
+  }
+
+  const portions = props.portions ?? props.servings;
+  const max = Math.max(12, props.servings * 3);
+  const scaled = portions !== props.servings;
+  // Everything keeps its size while dragging: a label that grew, or a Reset
+  // button or note that appeared, would move the slider under the finger.
+  return (
+    <div className={"flex flex-col gap-1ch"}>
+      <div className={"flex flex-row items-center gap-1ch"}>
+        <label
+          htmlFor={"portions"}
+          className={"whitespace-nowrap tabular-nums min-w-[22ch]"}
+        >
+          Serves {portions}
+          {scaled && ` (recipe: ${props.servings})`}
+        </label>
+        <input
+          id={"portions"}
+          type={"range"}
+          min={1}
+          max={max}
+          step={1}
+          value={portions}
+          aria-label={"Portions"}
+          className={"accent-amber-500 flex-1 min-w-[10ch]"}
+          onChange={(event) => {
+            const value = Number(event.target.value);
+            props.onSetPortions(value === props.servings ? null : value);
+          }}
+        />
+        <Button
+          label={"Reset"}
+          type={"button"}
+          disabled={!scaled}
+          aria-hidden={!scaled}
+          classNames={{ invisible: !scaled }}
+          onClick={() => props.onSetPortions(null)}
+        />
+      </div>
+      <p
+        className={scaled ? "text-gray-600" : "invisible"}
+        aria-hidden={!scaled}
+      >
+        Cook mode and Add to Shoppinglist use these amounts.
+      </p>
+    </div>
+  );
+}
+
 export function Stars(props: {
   rating: number;
   setRating: (n: number) => void;
@@ -326,22 +463,42 @@ type IngredientViewProps = {
   quantity: string;
   onRemove: () => void;
   onChangeQuantity: (quantity: string) => void;
+  onRename?: (newName: string) => void;
 };
 
 function IngredientView(props: IngredientViewProps) {
   const { editing } = useContext(RecipeContext);
+  // While editing, an editable name takes the free room.
   return (
-    <li className="flex flex-row items-center justify-between">
-      {editing && <DeleteIcon className={"mr-2ch"} onClick={props.onRemove} />}
-      <p className="font-light text-muted whitespace-nowrap overflow-hidden overflow-ellipsis">
-        {props.ingredient}
-      </p>
-      <DottedLine />
+    <li
+      className={classNames("flex flex-row items-center justify-between", {
+        "gap-1ch": editing,
+      })}
+    >
+      {editing && (
+        <DeleteIcon className={"flex-none"} onClick={props.onRemove} />
+      )}
+      {editing && props.onRename ? (
+        <Input
+          type={"text"}
+          value={props.ingredient}
+          aria-label={"Ingredient name"}
+          className={"min-w-0 flex-1 font-light text-muted"}
+          onChange={() => {}}
+          onBlur={props.onRename}
+        />
+      ) : (
+        <p className="font-light text-muted whitespace-nowrap overflow-hidden overflow-ellipsis">
+          {props.ingredient}
+        </p>
+      )}
+      {!(editing && props.onRename) && <DottedLine />}
       {editing ? (
         <Input
           className={"w-12ch flex-none"}
           type={"text"}
           value={props.quantity}
+          aria-label={"Quantity"}
           onChange={() => {}}
           onBlur={props.onChangeQuantity}
         />
@@ -565,6 +722,7 @@ type InputProps = {
   placeholder?: string;
   onChange: (v: string) => void;
   className?: string;
+  "aria-label"?: string;
 } & (
   | { type: "text"; value: string; onBlur: (v: string) => void }
   | { type: "number"; value: number; onBlur: (v: number) => void }
@@ -585,6 +743,7 @@ function Input(props: InputProps) {
           : props.onBlur(value as number)
       }
       autoComplete={"off"}
+      aria-label={props["aria-label"]}
       placeholder={props.placeholder}
       type={props.type}
       value={value}

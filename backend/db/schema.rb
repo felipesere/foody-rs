@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000001) do
   create_table "aisles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -96,6 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.string "name", null: false
     t.text "notes", default: "", null: false
     t.integer "rating", default: 0, null: false
+    t.integer "servings"
     t.string "source", null: false
     t.json "tags", default: []
     t.datetime "updated_at", null: false

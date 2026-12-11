@@ -83,6 +83,7 @@ class Api::V1::ExportController < ApplicationController
       rating: recipe.rating,
       notes: recipe.notes,
       duration: recipe.duration,
+      servings: recipe.servings,
       steps: recipe.steps,
       ingredients: recipe.recipe_ingredients
         .sort_by { |ri| ri.ingredient.name }

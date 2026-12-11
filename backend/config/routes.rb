@@ -19,6 +19,7 @@ Rails.application.routes.draw do
           post :merge
         end
       end
+      post "recipes/from_photos", to: "recipe_photos#create"
       resources :recipes, only: [:index, :show, :create, :update, :destroy] do
         collection do
           get :tags

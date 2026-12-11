@@ -21,6 +21,29 @@ RSpec.describe "Api::V1::ShoppinglistRecipes", type: :request do
       expect(quantity.recipe_id).to eq(recipe.id)
     end
 
+    it "adds the amounts the page showed, and the recipe's own for the rest" do
+      recipe = create(:recipe)
+      flour = create(:ingredient, name: "Flour")
+      garlic = create(:ingredient, name: "Garlic")
+      salt = create(:ingredient, name: "Salt")
+      create(:recipe_ingredient, recipe: recipe, ingredient: flour, unit: "kilogram", value: 0.5)
+      create(:recipe_ingredient, recipe: recipe, ingredient: garlic, unit: "arbitrary", text: "2 cloves")
+      create(:recipe_ingredient, recipe: recipe, ingredient: salt, unit: "teaspoon", value: 1)
+
+      post "/api/v1/shoppinglists/#{list.id}/recipes/#{recipe.id}", params: {
+        quantities: [
+          {ingredient_id: flour.id, unit: "gram", value: 250, text: nil},
+          {ingredient_id: garlic.id, unit: "arbitrary", value: nil, text: "1 cloves"}
+        ]
+      }, as: :json
+
+      expect(response).to have_http_status(:no_content)
+      quantity_of = ->(ingredient) { list.shoppinglist_items.find_by(ingredient: ingredient).shoppinglist_quantities.first }
+      expect(quantity_of[flour]).to have_attributes(unit: "gram", value: 250.0, recipe_id: recipe.id)
+      expect(quantity_of[garlic]).to have_attributes(unit: "arbitrary", text: "1 cloves")
+      expect(quantity_of[salt]).to have_attributes(unit: "teaspoon", value: 1.0)
+    end
+
     it "appends a second quantity if the ingredient is already on the list" do
       recipe = create(:recipe)
       flour = create(:ingredient, name: "Flour")

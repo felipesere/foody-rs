@@ -24,6 +24,9 @@ jobs:
       SECRET_KEY_BASE_DUMMY: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Install OCR libraries
+        # Recipe photos are read with libvips + Tesseract (RecipePhotoReader).
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42 tesseract-ocr tesseract-ocr-eng
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:

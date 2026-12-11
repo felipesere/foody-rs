@@ -20,6 +20,7 @@ import { FieldSet } from "../../components/fieldset.tsx";
 import { MultiSelect } from "../../components/multiselect.tsx";
 import { Pill } from "../../components/pill.tsx";
 import { AddtoEither } from "../../components/smart/addToEither.tsx";
+import { RecipeFromPhoto } from "../../components/smart/recipeFromPhoto.tsx";
 import { Stars } from "../../components/smart/recipeView.tsx";
 import { Tags, TagsTable } from "../../components/tags.tsx";
 import {
@@ -66,6 +67,17 @@ export function RecipesPage() {
           <Button
             onClick={() => navigate({ to: "/recipes/new" })}
             label={"New Recipe"}
+          />
+          <RecipeFromPhoto
+            onCreated={(id) =>
+              // Straight into edit mode: OCR gets things wrong, so the
+              // recipe is checked before it's used.
+              navigate({
+                to: "/recipes/$recipeId",
+                params: { recipeId: `${id}` },
+                search: { editing: true },
+              })
+            }
           />
           <Button
             onClick={() =>

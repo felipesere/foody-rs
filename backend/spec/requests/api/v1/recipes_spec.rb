@@ -127,6 +127,24 @@ RSpec.describe "Api::V1::Recipes", type: :request do
       expect(body).to include("name" => "New", "notes" => "yum", "tags" => ["a", "b"])
     end
 
+    it "sets and clears how many servings the recipe makes" do
+      recipe = create(:recipe)
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {servings: 4}}, as: :json
+      expect(response.parsed_body["servings"]).to eq(4)
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {servings: nil}}, as: :json
+      expect(response.parsed_body["servings"]).to be_nil
+    end
+
+    it "rejects zero servings" do
+      recipe = create(:recipe)
+
+      put "/api/v1/recipes/#{recipe.id}", params: {recipe: {servings: 0}}, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "replaces the steps as a whole, so they can be reordered and removed" do
       recipe = create(:recipe, steps: ["One", "Two", "Three"])
 

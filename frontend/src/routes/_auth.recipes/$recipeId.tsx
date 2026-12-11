@@ -1,7 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import * as v from "valibot";
-import { type Ingredient, useIngredients } from "../../api/v1/ingredient.ts";
+import {
+  type Ingredient,
+  useCreateIngredient,
+  useIngredients,
+} from "../../api/v1/ingredient.ts";
 import { useAddMeal } from "../../api/v1/mealplans.ts";
 import {
   type Recipe,
@@ -18,7 +23,7 @@ import {
   RecipeContext,
   RecipeView,
 } from "../../components/smart/recipeView.tsx";
-import { parse } from "../../quantities.ts";
+import { humanize, parse } from "../../quantities.ts";
 
 const RecipeSearch = v.object({
   editing: v.optional(v.boolean()),
@@ -36,6 +41,7 @@ type Change =
   | { type: "tags"; value: string[] }
   | { type: "notes"; value: string }
   | { type: "duration"; value: string }
+  | { type: "servings"; value: number | null }
   | { type: "steps"; value: string[] }
   | { type: "rating"; value: number }
   | { type: "source"; value: SourceDetails }
@@ -76,6 +82,9 @@ function applyChanges(
         break;
       case "duration":
         copy.duration = change.value;
+        break;
+      case "servings":
+        copy.servings = change.value;
         break;
       case "steps":
         copy.steps = change.value;
@@ -127,6 +136,7 @@ function RecipePage() {
   const updateRecipe = useUpdateRecipe();
   const addIngredient = useAddRecipeIngredient();
   const removeIngredient = useRemoveRecipeIngredient();
+  const createIngredient = useCreateIngredient();
 
   const [changes, setChanges] = useState<Change[]>([]);
 
@@ -160,6 +170,10 @@ function RecipePage() {
           break;
         case "duration":
           update.duration = change.value;
+          hasFieldChange = true;
+          break;
+        case "servings":
+          update.servings = change.value;
           hasFieldChange = true;
           break;
         case "steps":
@@ -240,6 +254,9 @@ function RecipePage() {
         onSetDuration={(duration) =>
           setChanges((prev) => [...prev, { type: "duration", value: duration }])
         }
+        onSetServings={(servings) =>
+          setChanges((prev) => [...prev, { type: "servings", value: servings }])
+        }
         onSetNote={(notes) =>
           setChanges((prev) => [...prev, { type: "notes", value: notes }])
         }
@@ -282,12 +299,55 @@ function RecipePage() {
             meal: { kind: "from_recipe", id, name: recipe.name },
           });
         }}
-        onAddToShoppinglist={(shoppinglistId) => {
-          addRecipe.mutate({ recipeId: id, shoppinglistId });
+        onAddToShoppinglist={(shoppinglistId, quantities) => {
+          addRecipe.mutate({ recipeId: id, shoppinglistId, quantities });
         }}
-        onCook={() =>
-          navigate({ to: "/recipes/$recipeId/cook", params: { recipeId } })
+        onCook={(portions) =>
+          navigate({
+            to: "/recipes/$recipeId/cook",
+            params: { recipeId },
+            search: portions ? { portions } : {},
+          })
         }
+        onRenameIngredient={async (name, newName) => {
+          const current = recipe.ingredients.find(
+            (i) => i.ingredient.name === name,
+          );
+          const wanted = newName.trim();
+          if (!current || !wanted || wanted === name) {
+            return;
+          }
+          // Another ingredient by that name if there is one, else a new one;
+          // the misread one is left alone, as other recipes may use it.
+          const known = knownIngredients.find(
+            (i) => i.name.toLowerCase() === wanted.toLowerCase(),
+          );
+          if (
+            known &&
+            recipe.ingredients.some((i) => i.ingredient.id === known.id)
+          ) {
+            toast.error(`${known.name} is already in this recipe.`);
+            return;
+          }
+          const ingredient =
+            known ??
+            (await createIngredient.mutateAsync({ name: wanted, tags: [] }));
+          setChanges((prev) => [
+            ...prev,
+            {
+              type: "ingredients",
+              value: { type: "remove", ingredient: current.ingredient.id },
+            },
+            {
+              type: "ingredients",
+              value: {
+                type: "add",
+                id: ingredient.id,
+                quantity: humanize(current.quantities[0]),
+              },
+            },
+          ]);
+        }}
         onChangeQuantity={(name, quantity) => {
           const ing = recipe.ingredients.find(
             (i) => i.ingredient.name === name,

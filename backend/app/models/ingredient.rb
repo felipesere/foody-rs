@@ -13,6 +13,11 @@ class Ingredient < ApplicationRecord
     pluck(:tags).flatten.uniq.sort
   end
 
+  # Two names with the same key are the same ingredient: case ("Onion"),
+  # number ("onions"), hyphens and spaces ("self raising", "self-raising")
+  # don't matter.
+  def self.name_key(name) = name.downcase.singularize.gsub(/[\s-]+/, "")
+
   # Fold the given ingredients into this one: repoint everything that referenced
   # a source to this ingredient, then delete the sources. Where the target is
   # already present alongside a source (the unique (recipe|list, ingredient)

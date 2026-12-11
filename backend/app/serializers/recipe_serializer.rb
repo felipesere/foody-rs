@@ -17,6 +17,7 @@ class RecipeSerializer
       rating: @recipe.rating,
       notes: @recipe.notes,
       duration: @recipe.duration,
+      servings: @recipe.servings,
       steps: @recipe.steps,
       ingredients: sorted_recipe_ingredients.map { |ri| ingredient_with_quantity(ri) }
     }

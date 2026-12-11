@@ -17,6 +17,7 @@ class Recipe < ApplicationRecord
   validates :source, inclusion: {in: SOURCES}
   validates :book_title, :book_page, presence: true, if: -> { source == "book" }
   validates :website_url, presence: true, if: -> { source == "website" }
+  validates :servings, numericality: {only_integer: true, greater_than: 0}, allow_nil: true
 
   # Steps are plain text; surrounding whitespace and empty steps carry no
   # meaning, so they never get stored. Anything else (e.g. from a hand-edited
