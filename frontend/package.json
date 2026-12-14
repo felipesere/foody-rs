@@ -53,6 +53,6 @@
     "msw": "^2",
     "typescript": "^7",
     "vite": "^8",
-    "vitest": "^4"
+    "vitest": "^5"
   }
 }
